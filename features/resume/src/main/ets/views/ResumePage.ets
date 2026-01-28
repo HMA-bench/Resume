@@ -8,13 +8,15 @@ import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
 import { ResumeModel } from '../viewsmodel/ResumeModel'
 import { PersonalInfo, PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 import { PersonalInformationPageBuilder } from './BasicalInformationPage'
-// Mock: 已删除 WorkExperiencePageBuilder、EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，工作经历、教育背景和项目经验页面功能已移除
+// Mock: 已删除 EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，教育背景和项目经验页面功能已移除
+import { WorkExperiencePageBuilder } from './WorkExperiencePage'
 import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 // Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
-// Mock: 已删除 WorkExperienceModel、WorkItem、EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel、ProjectExperienceModel、ProjectItem，工作经历、教育背景、职业技能、资格证书和项目经验功能已移除
+// Mock: 已删除 EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel、ProjectExperienceModel、ProjectItem，教育背景、职业技能、资格证书和项目经验功能已移除
+import { WorkExperienceModel, WorkItem } from '../viewsmodel/WorkExperienceModel'
 import { PersistenceV2 } from '@kit.ArkUI'
 import { phoneRouterControl } from 'oh_router'
 import { util } from '@kit.ArkTS'
@@ -47,13 +49,6 @@ class MockQualificationCertificateModel {
   reload(): void {}
 }
 
-// Mock: 已删除 WorkExperienceModel，工作经历功能已移除
-@ObservedV2
-class MockWorkExperienceModel {
-  @Trace items: Array<object> = []
-  startEdit(): void {}
-}
-
 // Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
 @ObservedV2
 class MockProjectExperienceModel {
@@ -79,8 +74,7 @@ export struct ResumePage {
   @Local skill: MockVocationalSkill = { skills: [] }
   // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
   @Local cert: MockQualificationCertificateModel = new MockQualificationCertificateModel()
-  // Mock: 已删除 WorkExperienceModel，工作经历功能已移除
-  @Local work: MockWorkExperienceModel = new MockWorkExperienceModel()
+  @Local work: WorkExperienceModel = new WorkExperienceModel()
   // Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
   @Local project: MockProjectExperienceModel = new MockProjectExperienceModel()
   @Local forceUpdate: number = 0
@@ -118,8 +112,7 @@ export struct ResumePage {
       this.skill = { skills: [] } as MockVocationalSkill
       // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
       this.cert = new MockQualificationCertificateModel()
-      // Mock: 已删除 WorkExperienceModel.instance，工作经历功能已移除
-      this.work = new MockWorkExperienceModel()
+      this.work = WorkExperienceModel.instance
       // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
       this.project = new MockProjectExperienceModel()
     } catch (e) {
@@ -150,8 +143,7 @@ export struct ResumePage {
     // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
     this.cert = new MockQualificationCertificateModel()
     this.career = CareerObjectiveModel.instance
-    // Mock: 已删除 WorkExperienceModel.instance，工作经历功能已移除
-    this.work = new MockWorkExperienceModel()
+    this.work = WorkExperienceModel.instance
     // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
     this.project = new MockProjectExperienceModel()
 
@@ -176,8 +168,7 @@ export struct ResumePage {
       cert: [],
       // Mock: skill 已删除
       skill: [],
-      // Mock: work 已删除
-      work: [],
+      work: this.work.items,
       // Mock: project 已删除
       project: []
     })
@@ -432,13 +423,40 @@ export struct ResumePage {
         }
         ResumeDivider({})
 
-        // Mock: 已删除工作经历功能，使用 Text 替换
-        this.sectionHeader('工作经历', false, '', () => {})
-        Text('工作经历功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-          .padding({ top: 4, bottom: 4 })
-        ResumeDivider({})
+        this.sectionHeader('工作经历', false, $r('app.media.ic_add'), () => {
+          this.work.startEdit(-1)
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.RESUME_WORK_EXPERIENCE_PAGE,
+            builder: wrapBuilder(WorkExperiencePageBuilder)
+          })
+        })
+        if (this.work.items.length > 0) {
+          Column() {
+            ForEach(this.work.items, (w: WorkItem, idx: number) => {
+              ExperienceCard({
+                title: w.company,
+                subtitle: w.position,
+                description: w.description,
+                startDate: w.startDate,
+                endDate: w.endDate,
+                onEditClick: () => {
+                  this.work.startEdit(idx, w)
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.RESUME_WORK_EXPERIENCE_PAGE,
+                    builder: wrapBuilder(WorkExperiencePageBuilder)
+                  })
+                }
+              })
+
+              if (idx === this.work.items.length - 1) {
+                ResumeDivider({})
+              }
+            }, (w: WorkItem, idx: number) => `work-${idx}-${this.forceUpdate}`)
+          }
+          .width('100%')
+        } else {
+          ResumeDivider({})
+        }
 
         // Mock: 已删除项目经验功能，使用 Text 替换
         this.sectionHeader('项目经验', false, '', () => {})

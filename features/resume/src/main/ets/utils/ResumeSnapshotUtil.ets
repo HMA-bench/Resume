@@ -10,7 +10,7 @@ import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 // Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
-// Mock: 已删除 WorkExperienceModel，工作经历模型功能已移除
+import { WorkExperienceModel } from '../viewsmodel/WorkExperienceModel'
 // Mock: 已删除 ProjectExperienceModel，项目经验模型功能已移除
 
 // 模板标签接口
@@ -113,7 +113,7 @@ export class ResumeSnapshotUtil {
     // Mock: SelfEvaluationModel.instance 已删除
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
     // Mock: EducationalBackgroundModel.instance、ProjectExperienceModel.instance 已删除
-    // Mock: WorkExperienceModel.instance 已删除，工作经历功能已移除
+    const work: WorkExperienceModel = WorkExperienceModel.instance
     // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
 
     // 转换 avatarUrl 为字符串格式
@@ -148,8 +148,7 @@ export class ResumeSnapshotUtil {
       // 可选项
       // Mock: projectExperience 已删除
       projectExperience: undefined,
-      // Mock: workExperience 已删除，工作经历功能已移除
-      workExperience: undefined,
+      workExperience: work.items.length > 0 ? JSON.parse(JSON.stringify(work.items)) : undefined,
       vocationalSkill: vocationalSkillSnapshot,
       // Mock: qualificationCertificate 已删除
       qualificationCertificate: undefined

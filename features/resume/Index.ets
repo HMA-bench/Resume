@@ -9,7 +9,9 @@ export { CareerObjectiveModel } from './src/main/ets/viewsmodel/CareerObjectiveM
 
 export { CareerObjectiveItem } from './src/main/ets/viewsmodel/CareerObjectiveModel';
 
-// Mock: 已删除 WorkExperienceModel、WorkItem，工作经历功能已移除
+export { WorkExperienceModel } from './src/main/ets/viewsmodel/WorkExperienceModel';
+
+export { WorkItem } from './src/main/ets/viewsmodel/WorkExperienceModel';
 
 // Mock: 已删除 ProjectItem、ProjectExperienceModel，项目经验功能已移除
 
