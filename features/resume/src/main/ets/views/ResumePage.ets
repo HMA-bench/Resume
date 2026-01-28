@@ -13,11 +13,11 @@ import { WorkExperiencePageBuilder } from './WorkExperiencePage'
 import { ProjectExperiencePageBuilder } from './ProjectExperiencePage'
 import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 import { QualificationCertificatePageBuilder } from './QualificationCertificatePage'
-// Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
-// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+import { TextEditingBuilder, TextEditingContext } from './DescriptionEditingPage'
+import { SelfEvaluationModel } from '../viewsmodel/SelfEvaluationModel'
 import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 import { EducationalBackgroundModel, EducationItem } from '../viewsmodel/EducationalBackgroundModel'
-// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+import { VocationalSkillModel } from '../viewsmodel/VocationalSkillModel'
 import { CertificateItem, QualificationCertificateModel } from '../viewsmodel/QualificationCertificateModel'
 import { WorkExperienceModel, WorkItem } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel, ProjectItem } from '../viewsmodel/ProjectExperienceModel'
@@ -30,15 +30,6 @@ import { ExperienceCard } from '../comp/ExperienceCard'
 import { EducationCard } from '../comp/EducationCard'
 // Mock: 已删除 ResumePreviewPageBuilder，简历预览功能已移除
 
-// Mock: 接口定义用于替代
-interface MockSelfEvaluation {
-  content: string
-}
-
-interface MockVocationalSkill {
-  skills: string[]
-}
-
 @ComponentV2
 export struct ResumePage {
   @Local userInfo: UserInfo = new UserInfo()
@@ -50,10 +41,10 @@ export struct ResumePage {
     avatarUrl: $r('app.media.ic_defaultAvatar'),
     avatarUrlBase64: ''
   }
-  @Local selfEval: MockSelfEvaluation = { content: '' }
+  @Local selfEval: SelfEvaluationModel = new SelfEvaluationModel()
   @Local career: CareerObjectiveModel = new CareerObjectiveModel()
   @Local edu: EducationalBackgroundModel = new EducationalBackgroundModel()
-  @Local skill: MockVocationalSkill = { skills: [] }
+  @Local skill: VocationalSkillModel = new VocationalSkillModel()
   @Local cert: QualificationCertificateModel = new QualificationCertificateModel()
   @Local work: WorkExperienceModel = new WorkExperienceModel()
   @Local project: ProjectExperienceModel = new ProjectExperienceModel()
@@ -82,13 +73,11 @@ export struct ResumePage {
     try {
       this.userInfo = PersistenceV2.connect(UserInfo, () => new UserInfo())!
       this.resumeVM = ResumeModel.instance
-      // Note: personal (Info will be loaded in loadAllData
-      // Mock: SelfEvaluationModel.instance 已删除
-      this.selfEval = { content: '' } as MockSelfEvaluation
+      // Note: personalInfo will be loaded in loadAllData
+      this.selfEval = SelfEvaluationModel.instance
       this.career = CareerObjectiveModel.instance
       this.edu = EducationalBackgroundModel.instance
-      // Mock: VocationalSkillModel.instance 已删除
-      this.skill = { skills: [] } as MockVocationalSkill
+      this.skill = VocationalSkillModel.instance
       this.cert = QualificationCertificateModel.instance
       this.work = WorkExperienceModel.instance
       this.project = ProjectExperienceModel.instance
@@ -134,13 +123,11 @@ export struct ResumePage {
 
     let webData: object = Object({
       personal: personalData,
-      // Mock: selfEval 已删除
-      selfEval: '',
+      selfEval: this.selfEval.content,
       draftList: this.career.items,
       edu: this.edu.items,
       cert: this.cert.items,
-      // Mock: skill 已删除
-      skill: [],
+      skill: this.skill.skills,
       work: this.work.items,
       project: this.project.items
     })
@@ -319,12 +306,20 @@ export struct ResumePage {
       ResumeDivider({})
     }
 
-    // Mock: 已删除职业技能功能，使用 Text 替换
-    this.sectionHeader('职业技能', false, '', () => {})
-    Text('职业技能功能已移除')
-      .fontSize(14)
-      .fontColor('#999')
-      .padding({ top: 4, bottom: 4 })
+    this.sectionHeader('职业技能', false, '编辑', () => {
+      TextEditingContext.instance.setPageType('vocationalSkill')
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.RESUME_VOCATIONAL_SKILL_PAGE,
+        builder: wrapBuilder(TextEditingBuilder)
+      })
+    })
+    if (this.skill.skills && this.skill.skills.length > 0) {
+      GrayText({
+        text: this.skill.skills.join(''),
+        lineHeight: 18
+      })
+        .width('100%')
+    }
     ResumeDivider({})
 
     this.sectionHeader('资格证书', false, $r('app.media.ic_add'), () => {
@@ -349,12 +344,20 @@ export struct ResumePage {
         this.personalHeader()
         ResumeDivider({})
 
-        // Mock: 已删除自我评价功能，使用 Text 替换
-        this.sectionHeader('自我评价', false, '', () => {})
-        Text('自我评价功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-          .padding({ top: 4, bottom: 4 })
+        this.sectionHeader('自我评价', this.resumeVM.requireSelfEvaluation, '编辑', () => {
+          TextEditingContext.instance.setPageType('selfEvaluation')
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.RESUME_SELF_EVALUATION_PAGE,
+            builder: wrapBuilder(TextEditingBuilder)
+          })
+        })
+        if (this.selfEval.content && this.selfEval.content !== '') {
+          GrayText({
+            text: this.selfEval.content,
+            lineHeight: 18
+          })
+            .width('100%')
+        }
         ResumeDivider({})
 
         Row() {

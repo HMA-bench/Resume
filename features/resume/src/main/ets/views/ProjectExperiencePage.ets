@@ -10,7 +10,7 @@ import { ProjectExperienceModel, ProjectItem } from '../viewsmodel/ProjectExperi
 import { CenterEditDialogParams, CenterEditDialogController } from '../comp/TextEditDialog'
 import { TimePickerDialogController, TimePickerDialogParams } from '../comp/TimePickerDialog'
 import { CategorySelectPageBuilder, CategorySelectParams } from '../comp/CategorySelect'
-// Mock: 已删除 TextEditingBuilder、TextEditingContext，描述编辑页面功能已移除
+import { TextEditingBuilder, TextEditingContext } from './DescriptionEditingPage'
 import { InfoRow } from '../comp/InfoRow'
 import { SelectRow } from '../comp/SelectRow'
 import { DateRangeRow } from '../comp/DateRangeRow'
@@ -195,19 +195,18 @@ export struct ProjectExperiencePage {
       })
       Divider().strokeWidth('1px').width('100%').color($r('sys.color.comp_divider'))
 
-      // Mock: 已删除描述编辑页面功能，使用 Text 替换
-      Row() {
-        Text('项目描述')
-          .fontSize(14)
-          .fontColor($r('sys.color.font_primary'))
-        Blank()
-        Text('编辑功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-      }
-      .width('100%')
-      .height(48)
-      .padding({ left: 16, right: 16 })
+      InfoRow({
+        title: '项目描述',
+        value: ProjectExperienceModel.instance.draft.description || '请编辑项目描述',
+        isSecondary: !ProjectExperienceModel.instance.draft.description,
+        onClickRow: () => {
+          TextEditingContext.instance.setPageType('projectDescription')
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.RESUME_PROJECT_DESCRIPTION_PAGE,
+            builder: wrapBuilder(TextEditingBuilder)
+          })
+        }
+      })
       Divider().strokeWidth('1px').width('100%').color($r('sys.color.comp_divider'))
     }
     .width('100%')

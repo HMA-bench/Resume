@@ -10,7 +10,7 @@ import { CenterEditDialogParams, CenterEditDialogController } from '../comp/Text
 import { TimePickerDialogController, TimePickerDialogParams } from '../comp/TimePickerDialog'
 import { CategorySelectPageBuilder, CategorySelectParams } from '../comp/CategorySelect'
 import { IndustrySelectPageBuilder, IndustrySelectParams } from '../comp/IndustrySelect'
-// Mock: 已删除 TextEditingBuilder、TextEditingContext，描述编辑页面功能已移除
+import { TextEditingBuilder, TextEditingContext } from './DescriptionEditingPage'
 import { InfoRow } from '../comp/InfoRow'
 import { SelectRow } from '../comp/SelectRow'
 import { DateRangeRow } from '../comp/DateRangeRow'
@@ -245,19 +245,18 @@ export struct WorkExperiencePage {
       })
       Divider().strokeWidth('1px').width('100%').color($r('sys.color.comp_divider'))
 
-      // Mock: 已删除描述编辑页面功能，使用 Text 替换
-      Row() {
-        Text('工作经历')
-          .fontSize(14)
-          .fontColor($r('sys.color.font_primary'))
-        Blank()
-        Text('编辑功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-      }
-      .width('100%')
-      .height(48)
-      .padding({ left: 16, right: 16 })
+      InfoRow({
+        title: '工作经历',
+        value: WorkExperienceModel.instance.draft.description || '请填写工作经历',
+        isSecondary: !WorkExperienceModel.instance.draft.description,
+        onClickRow: () => {
+          TextEditingContext.instance.setPageType('workDescription')
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.RESUME_WORK_DESCRIPTION_PAGE,
+            builder: wrapBuilder(TextEditingBuilder)
+          })
+        }
+      })
       Divider().strokeWidth('1px').width('100%').color($r('sys.color.comp_divider'))
     }
     .width('100%')

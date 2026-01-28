@@ -3,7 +3,7 @@ export { ResumeModel } from './src/main/ets/viewsmodel/ResumeModel';
 
 export { PersonalInformationModel } from './src/main/ets/viewsmodel/BasicalInformationModel';
 
-// Mock: 已删除 SelfEvaluationModel，导出已移除
+export { SelfEvaluationModel } from './src/main/ets/viewsmodel/SelfEvaluationModel';
 
 export { CareerObjectiveModel } from './src/main/ets/viewsmodel/CareerObjectiveModel';
 
@@ -21,7 +21,7 @@ export { EducationalBackgroundModel } from './src/main/ets/viewsmodel/Educationa
 
 export { EducationItem } from './src/main/ets/viewsmodel/EducationalBackgroundModel';
 
-// Mock: 已删除 VocationalSkillModel，导出已移除
+export { VocationalSkillModel } from './src/main/ets/viewsmodel/VocationalSkillModel';
 
 export { QualificationCertificateModel } from './src/main/ets/viewsmodel/QualificationCertificateModel';
 
@@ -29,14 +29,15 @@ export { CertificateItem } from './src/main/ets/viewsmodel/QualificationCertific
 
 export { IndustrySelectPageBuilder } from './src/main/ets/comp/IndustrySelect';
 
-// Mock: 已删除 TextEditingBuilder、TextEditingConfig，导出已移除
+export { TextEditingBuilder, TextEditingConfig } from './src/main/ets/views/DescriptionEditingPage';
 
 export { ResumeSnapshotUtil,
   ResumeSnapshot,
   ResumeItem,
   FilterTags,
-  SnapshotPersonalInfo } from './src/main/ets/utils/ResumeSnapshotUtil';
-// Mock: 已删除 SnapshotSelfEvaluation、SnapshotVocationalSkill，导出已移除
+  SnapshotPersonalInfo,
+  SnapshotSelfEvaluation,
+  SnapshotVocationalSkill } from './src/main/ets/utils/ResumeSnapshotUtil';
 
 export { PersonalInfo } from './src/main/ets/viewsmodel/BasicalInformationModel';
 

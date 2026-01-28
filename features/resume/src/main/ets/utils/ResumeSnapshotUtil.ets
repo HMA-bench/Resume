@@ -6,11 +6,11 @@
 import { PreferenceUtil } from 'common'
 import { promptAction } from '@kit.ArkUI'
 import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
-// Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
+import { SelfEvaluationModel } from '../viewsmodel/SelfEvaluationModel'
 import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 import { EducationalBackgroundModel } from '../viewsmodel/EducationalBackgroundModel'
 import { QualificationCertificateModel } from '../viewsmodel/QualificationCertificateModel'
-// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+import { VocationalSkillModel } from '../viewsmodel/VocationalSkillModel'
 import { WorkExperienceModel } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel } from '../viewsmodel/ProjectExperienceModel'
 
@@ -30,27 +30,27 @@ export interface SnapshotPersonalInfo {
   avatarUrlBase64?: string
 }
 
-// Mock: 已删除自我评价和职业技能接口，相关功能已移除
+// 快照中的自我评价接口
+export interface SnapshotSelfEvaluation {
+  content: string // 自我评价内容
+}
 
-// Mock: 空接口定义用于替代
-interface MockSnapshotData {
-  content?: string
-  skills?: string
+// 快照中的职业技能接口
+export interface SnapshotVocationalSkill {
+  skills: string // 职业技能内容（多个技能合并为一个字符串）
 }
 
 // 简历快照数据接口
 export interface ResumeSnapshot {
   // 必备项
   personalInfo: SnapshotPersonalInfo
-  // Mock: 自我评价已删除
-  selfEvaluation: MockSnapshotData
+  selfEvaluation: SnapshotSelfEvaluation
   careerObjective: object[] // 求职意向
   educationalBackground: object[] // 教育背景
   // 可选项
   projectExperience?: object[] // 项目经验
   workExperience?: object[] // 工作经历
-  // Mock: 职业技能已删除
-  vocationalSkill?: MockSnapshotData
+  vocationalSkill?: SnapshotVocationalSkill
   qualificationCertificate?: object[] // 资格证书
 }
 
@@ -78,7 +78,7 @@ export class ResumeSnapshotUtil {
    */
   private static validateRequiredFields(): boolean {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
-    // Mock: SelfEvaluationModel.instance 已删除
+    const selfEval: SelfEvaluationModel = SelfEvaluationModel.instance
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
     const edu: EducationalBackgroundModel = EducationalBackgroundModel.instance
     const project: ProjectExperienceModel = ProjectExperienceModel.instance
@@ -89,7 +89,11 @@ export class ResumeSnapshotUtil {
       return false
     }
 
-    // Mock: 自我评价检查已删除
+    // 检查自我评价
+    if (!selfEval.content || selfEval.content.trim() === '') {
+      promptAction.showToast({ message: '请先填写自我评价' })
+      return false
+    }
 
     // 检查求职意向
     if (!career.items || career.items.length === 0) {
@@ -111,16 +115,16 @@ export class ResumeSnapshotUtil {
    */
   private static createResumeSnapshot(): ResumeSnapshot {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
-    // Mock: SelfEvaluationModel.instance 已删除
+    const selfEval: SelfEvaluationModel = SelfEvaluationModel.instance
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
     const edu: EducationalBackgroundModel = EducationalBackgroundModel.instance
     const project: ProjectExperienceModel = ProjectExperienceModel.instance
     const work: WorkExperienceModel = WorkExperienceModel.instance
-    // Mock: VocationalSkillModel.instance 已删除
+    const skill: VocationalSkillModel = VocationalSkillModel.instance
     const cert: QualificationCertificateModel = QualificationCertificateModel.instance
 
     // 转换 avatarUrl 为字符串格式
-    let avatarUrlStr: string = "$r('app.media.media.ic_defaultAvatar')"
+    let avatarUrlStr: string = "$r('app.media.ic_defaultAvatar')"
     if (typeof personal.data.avatarUrl === 'string') {
       avatarUrlStr = personal.data.avatarUrl
     }
@@ -134,11 +138,15 @@ export class ResumeSnapshotUtil {
       avatarUrlBase64: personal.data.avatarUrlBase64
     }
 
-    // Mock: 自我评价快照已删除
-    const selfEvaluationSnapshot: MockSnapshotData = { content: '' }
+    // 构建自我评价快照
+    const selfEvaluationSnapshot: SnapshotSelfEvaluation = {
+      content: selfEval.content
+    }
 
-    // Mock: 职业技能快照已删除
-    const vocationalSkillSnapshot: MockSnapshotData | undefined = undefined
+    // 构建职业技能快照（可选）
+    // 将技能数组合并为一个字符串，每个技能用换行分隔
+    const vocationalSkillSnapshot: SnapshotVocationalSkill | undefined =
+      skill.skills.length > 0 ? { skills: skill.skills.join('\n') } : undefined
 
     // 构建完整快照
     const snapshot: ResumeSnapshot = {
