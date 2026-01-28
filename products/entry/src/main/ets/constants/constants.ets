@@ -12,15 +12,9 @@
  */
 
 import { TabSingleItem } from '../viewmodels/TabSingleItem';
+import { TemplatePageBuilder } from 'template';
 import { ResumePageBuilder } from 'resume';
 // Mock: 已删除 MinePageBuilder 导入
-// Mock: 已删除 TemplatePageBuilder 导入
-
-// Mock: 已删除 TemplatePageBuilder，使用 Text 组件替换
-@Builder
-export function MockTemplatePageBuilder() {
-  Text('模板页面功能已移除')
-}
 
 // Mock: 已删除 MinePageBuilder，使用 Text 组件替换
 @Builder
@@ -36,8 +30,7 @@ export const TAB_CONFIG: TabSingleItem[] = [
     fontColorActive: '#0A59F7',
     icon: $r('app.media.template_tab'),
     iconActive: $r('app.media.template_tab_active'),
-    // Mock: 已删除 TemplatePageBuilder，使用 MockTemplatePageBuilder 替换
-    component: wrapBuilder(MockTemplatePageBuilder),
+    component: wrapBuilder(TemplatePageBuilder),
   },
   {
     label: $r('app.string.resume_tab'),

@@ -225,6 +225,7 @@ export struct FilterSheetContent {
         .justifyContent(FlexAlign.Center)
         .backgroundColor('#e5e7e9')
         .borderRadius('50%')
+        .id('resetButton')
         .onClick(() => {
           this.selectedItems.clear()
           this.selectedItems = new Set()
@@ -249,6 +250,7 @@ export struct FilterSheetContent {
         .backgroundColor('#0a59f7')
         .borderRadius('50%')
         .justifyContent(FlexAlign.Center)
+        .id('confirmButton')
         .onClick(() => {
           const selectedCount = this.selectedItems.size
           const selectedArray = Array.from(this.selectedItems)
