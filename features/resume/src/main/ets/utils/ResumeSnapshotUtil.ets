@@ -1,0 +1,211 @@
+/**
+ * 简历快照工具类
+ * 用于保存和恢复简历数据快照,支持简历数据的持久化存储
+ */
+
+import { PreferenceUtil } from 'common'
+import { promptAction } from '@kit.ArkUI'
+// Mock: 已删除 PersonalInformationModel，个人信息模型功能已移除
+// Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
+// Mock: 已删除 CareerObjectiveModel，求职意向模型功能已移除
+// Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
+// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+// Mock: 已删除 WorkExperienceModel，工作经历模型功能已移除
+// Mock: 已删除 ProjectExperienceModel，项目经验模型功能已移除
+
+// 模板标签接口
+export interface FilterTags {
+  industry?: string
+  position?: string
+  style?: string
+}
+
+// Mock: 已删除 SnapshotPersonalInfo 接口，个人信息功能已移除
+
+// Mock: 空接口用于替代基本信息快照
+interface MockSnapshotPersonalInfo {
+  name: string
+  phone: string
+  email: string
+  avatarUrl: string
+  avatarUrlBase64: string
+}
+
+// Mock: 已删除自我评价和职业技能接口，相关功能已移除
+
+// Mock: 空接口定义用于替代
+interface MockSnapshotData {
+  content?: string
+  skills?: string
+}
+
+// 简历快照数据接口
+export interface ResumeSnapshot {
+  // 必备项
+  // Mock: personalInfo 已删除，个人信息功能已移除
+  personalInfo: MockSnapshotPersonalInfo
+  // Mock: 自我评价已删除
+  selfEvaluation: MockSnapshotData
+  careerObjective: object[] // 求职意向
+  // Mock: 教育背景已删除
+  educationalBackground: object[]
+  // 可选项
+  // Mock: projectExperience 已删除
+  projectExperience?: object[]
+  workExperience?: object[] // 工作经历
+  // Mock: 职业技能已删除
+  vocationalSkill?: MockSnapshotData
+  // Mock: 资格证书已删除
+  qualificationCertificate?: object[]
+}
+
+export interface ResumeItem {
+  id: string
+  name: string
+  coverColor: string
+  templateStyle?: string // 模板风格（如：简约、大气）- 保留用于兼容旧数据，改为可选
+  filterTags?: FilterTags // 完整的模板标签，用于精确识别模板
+  updatedAt: number
+  applied?: boolean
+  snapshot?: ResumeSnapshot // 简历快照数据
+  previewImage?: string // 简历预览图的 Base64 字符串
+}
+
+/**
+ * 简历快照工具类
+ * 用于保存和管理简历快照数据
+ */
+export class ResumeSnapshotUtil {
+  private static store: PreferenceUtil = PreferenceUtil.getInstance(undefined, 'resume_store')
+
+  /**
+   * 验证必备项是否完整
+   */
+  private static validateRequiredFields(): boolean {
+    // Mock: PersonalInformationModel.instance 已删除，个人信息功能已移除
+    // Mock: SelfEvaluationModel.instance 已删除
+    // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
+    // Mock: EducationalBackgroundModel.instance 已删除
+    // Mock: ProjectExperienceModel.instance 已删除
+
+    // Mock: 基本信息检查已删除
+    // Mock: 教育背景检查已删除
+    // Mock: 求职意向检查已删除
+
+    return true
+  }
+
+  /**
+   * 创建简历快照
+   */
+  private static createResumeSnapshot(): ResumeSnapshot {
+    // Mock: PersonalInformationModel.instance 已删除，个人信息功能已移除
+    // Mock: SelfEvaluationModel.instance 已删除
+    // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
+    // Mock: EducationalBackgroundModel.instance、ProjectExperienceModel.instance 已删除
+    // Mock: WorkExperienceModel.instance 已删除，工作经历功能已移除
+    // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
+
+    // 转换 avatarUrl 为字符串格式
+    let avatarUrlStr: string = "$r('app.media.media.ic_defaultAvatar')"
+
+    // 构建基本信息快照
+    const personalInfoSnapshot: MockSnapshotPersonalInfo = {
+      name: '姓名',
+      phone: '',
+      email: '',
+      avatarUrl: avatarUrlStr,
+      avatarUrlBase64: ''
+    }
+
+    // Mock: 自我评价快照已删除
+    const selfEvaluationSnapshot: MockSnapshotData = { content: '' }
+
+    // Mock: 职业技能快照已删除
+    const vocationalSkillSnapshot: MockSnapshotData | undefined = undefined
+
+    // 构建完整快照
+    const snapshot: ResumeSnapshot = {
+      // 必备项
+      personalInfo: personalInfoSnapshot,
+      selfEvaluation: selfEvaluationSnapshot,
+      // Mock: careerObjective 已删除，求职意向功能已移除
+      careerObjective: [],
+      // Mock: educationalBackground 已删除
+      educationalBackground: [],
+      // 可选项
+      // Mock: projectExperience 已删除
+      projectExperience: undefined,
+      // Mock: workExperience 已删除，工作经历功能已移除
+      workExperience: undefined,
+      vocationalSkill: vocationalSkillSnapshot,
+      // Mock: qualificationCertificate 已删除
+      qualificationCertificate: undefined
+    }
+
+    return snapshot
+  }
+
+  /**
+   * 保存简历
+   * @param templateName 模板名称
+   * @param coverColor 封面颜色
+   * @param templateStyle 模板风格（如：简约、大气）
+   * @param filterTags 完整的模板标签
+   * @param previewImage 简历预览图的 Base64 字符串
+   * @returns 是否保存成功
+   */
+  static saveResume(templateName: string, coverColor: string, templateStyle: string, filterTags?: FilterTags,
+    previewImage?: string): boolean {
+    // 验证必备项
+    if (!ResumeSnapshotUtil.validateRequiredFields()) {
+      return false
+    }
+
+    // 创建快照
+    const snapshot = ResumeSnapshotUtil.createResumeSnapshot()
+
+    // 创建简历项
+    const newResume: ResumeItem = {
+      id: Date.now().toString(),
+      name: templateName,
+      coverColor: coverColor,
+      templateStyle: templateStyle,
+      filterTags: filterTags,
+      updatedAt: Date.now(),
+      applied: true,
+      snapshot: snapshot,
+      previewImage: previewImage
+    }
+
+    // 读取现有列表
+    const raw = ResumeSnapshotUtil.store.get('my_resume_list', '[]') as string
+    let list: Array<ResumeItem> = []
+    try {
+      list = JSON.parse(raw as string) as Array<ResumeItem>
+    } catch (_) {
+      list = []
+    }
+
+    // 添加到列表（最新的在最前面）
+    list.unshift(newResume)
+
+    // 持久化保存
+    ResumeSnapshotUtil.store.put('my_resume_list', JSON.stringify(list))
+
+    promptAction.showToast({ message: '简历保存成功' })
+    return true
+  }
+
+  /**
+   * 获取所有保存的简历
+   */
+  static getAllResumes(): Array<ResumeItem> {
+    const raw = ResumeSnapshotUtil.store.get('my_resume_list', '[]') as string
+    try {
+      return JSON.parse(raw as string) as Array<ResumeItem>
+    } catch (_) {
+      return []
+    }
+  }
+}
