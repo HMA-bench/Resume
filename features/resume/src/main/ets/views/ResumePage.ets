@@ -28,7 +28,7 @@ import { GrayText } from '../comp/GrayText'
 import { ResumeDivider } from '../comp/ResumeDivider'
 import { ExperienceCard } from '../comp/ExperienceCard'
 import { EducationCard } from '../comp/EducationCard'
-// Mock: 已删除 ResumePreviewPageBuilder，简历预览功能已移除
+import { ResumePreviewPageBuilder } from './ResumePreviewPage'
 
 @ComponentV2
 export struct ResumePage {
@@ -551,10 +551,15 @@ export struct ResumePage {
             .textAlign(this.showBackButton ? TextAlign.Center : TextAlign.Start)
             .id('resume_page_title')
           Blank()
-          // Mock: 已删除 ResumePreviewPage 功能，使用 Text 替换
-          Text('预览功能已移除')
+          Text(this.resumeVM.previewLabel)
             .fontSize(14)
-            .fontColor('#999')
+            .fontColor('#0A59F7')
+            .onClick(() => {
+              phoneRouterControl.jumpPage({
+                pageName: 'ResumePreviewPage',
+                builder: wrapBuilder(ResumePreviewPageBuilder)
+              })
+            })
             .padding({
               top: 5,
               bottom: 5,
