@@ -23,7 +23,9 @@ export { EducationItem } from './src/main/ets/viewsmodel/EducationalBackgroundMo
 
 // Mock: 已删除 VocationalSkillModel，导出已移除
 
-// Mock: 已删除 QualificationCertificateModel、CertificateItem，资格证书功能已移除
+export { QualificationCertificateModel } from './src/main/ets/viewsmodel/QualificationCertificateModel';
+
+export { CertificateItem } from './src/main/ets/viewsmodel/QualificationCertificateModel';
 
 export { IndustrySelectPageBuilder } from './src/main/ets/comp/IndustrySelect';
 

@@ -9,7 +9,7 @@ import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 // Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
 import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 import { EducationalBackgroundModel } from '../viewsmodel/EducationalBackgroundModel'
-// Mock: 已删除 QualificationCertificateModel，资格证书模型功能已移除
+import { QualificationCertificateModel } from '../viewsmodel/QualificationCertificateModel'
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { WorkExperienceModel } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel } from '../viewsmodel/ProjectExperienceModel'
@@ -51,8 +51,7 @@ export interface ResumeSnapshot {
   workExperience?: object[] // 工作经历
   // Mock: 职业技能已删除
   vocationalSkill?: MockSnapshotData
-  // Mock: 资格证书已删除
-  qualificationCertificate?: object[]
+  qualificationCertificate?: object[] // 资格证书
 }
 
 export interface ResumeItem {
@@ -117,7 +116,8 @@ export class ResumeSnapshotUtil {
     const edu: EducationalBackgroundModel = EducationalBackgroundModel.instance
     const project: ProjectExperienceModel = ProjectExperienceModel.instance
     const work: WorkExperienceModel = WorkExperienceModel.instance
-    // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
+    // Mock: VocationalSkillModel.instance 已删除
+    const cert: QualificationCertificateModel = QualificationCertificateModel.instance
 
     // 转换 avatarUrl 为字符串格式
     let avatarUrlStr: string = "$r('app.media.media.ic_defaultAvatar')"
@@ -151,8 +151,7 @@ export class ResumeSnapshotUtil {
       projectExperience: project.items.length > 0 ? JSON.parse(JSON.stringify(project.items)) : undefined,
       workExperience: work.items.length > 0 ? JSON.parse(JSON.stringify(work.items)) : undefined,
       vocationalSkill: vocationalSkillSnapshot,
-      // Mock: qualificationCertificate 已删除
-      qualificationCertificate: undefined
+      qualificationCertificate: cert.items.length > 0 ? JSON.parse(JSON.stringify(cert.items)) : undefined
     }
 
     return snapshot

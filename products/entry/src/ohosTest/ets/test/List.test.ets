@@ -5,6 +5,7 @@ import careerObjectivePageUITest from './CareerObjectivePage.test';
 import workExperiencePageUITest from './WorkExperiencePage.test';
 import projectExperiencePageUITest from './ProjectExperiencePage.test';
 import educationalBackgroundPageUITest from './EducationalBackgroundPage.test';
+import qualificationCertificatePageUITest from './QualificationCertificatePage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -14,4 +15,5 @@ export default function testsuite() {
   workExperiencePageUITest();
   projectExperiencePageUITest();
   educationalBackgroundPageUITest();
+  qualificationCertificatePageUITest();
 }

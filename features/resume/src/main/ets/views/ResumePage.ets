@@ -12,12 +12,13 @@ import { EducationalBackgroundPageBuilder } from './EducationalBackgroundPage'
 import { WorkExperiencePageBuilder } from './WorkExperiencePage'
 import { ProjectExperiencePageBuilder } from './ProjectExperiencePage'
 import { CareerObjectivePageBuilder } from './CareerObjectivePage'
-// Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
+import { QualificationCertificatePageBuilder } from './QualificationCertificatePage'
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 import { EducationalBackgroundModel, EducationItem } from '../viewsmodel/EducationalBackgroundModel'
-// Mock: 已删除 VocationalSkillModel、QualificationCertificateModel，职业技能和资格证书功能已移除
+// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+import { CertificateItem, QualificationCertificateModel } from '../viewsmodel/QualificationCertificateModel'
 import { WorkExperienceModel, WorkItem } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel, ProjectItem } from '../viewsmodel/ProjectExperienceModel'
 import { PersistenceV2 } from '@kit.ArkUI'
@@ -38,13 +39,6 @@ interface MockVocationalSkill {
   skills: string[]
 }
 
-// Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
-@ObservedV2
-class MockQualificationCertificateModel {
-  @Trace items: Array<object> = []
-  reload(): void {}
-}
-
 @ComponentV2
 export struct ResumePage {
   @Local userInfo: UserInfo = new UserInfo()
@@ -60,8 +54,7 @@ export struct ResumePage {
   @Local career: CareerObjectiveModel = new CareerObjectiveModel()
   @Local edu: EducationalBackgroundModel = new EducationalBackgroundModel()
   @Local skill: MockVocationalSkill = { skills: [] }
-  // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
-  @Local cert: MockQualificationCertificateModel = new MockQualificationCertificateModel()
+  @Local cert: QualificationCertificateModel = new QualificationCertificateModel()
   @Local work: WorkExperienceModel = new WorkExperienceModel()
   @Local project: ProjectExperienceModel = new ProjectExperienceModel()
   @Local forceUpdate: number = 0
@@ -96,8 +89,7 @@ export struct ResumePage {
       this.edu = EducationalBackgroundModel.instance
       // Mock: VocationalSkillModel.instance 已删除
       this.skill = { skills: [] } as MockVocationalSkill
-      // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
-      this.cert = new MockQualificationCertificateModel()
+      this.cert = QualificationCertificateModel.instance
       this.work = WorkExperienceModel.instance
       this.project = ProjectExperienceModel.instance
     } catch (e) {
@@ -123,8 +115,8 @@ export struct ResumePage {
       avatarUrlBase64: model.data.avatarUrlBase64
     }
 
-    // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
-    this.cert = new MockQualificationCertificateModel()
+    this.cert = QualificationCertificateModel.instance
+    this.cert.reload() // 重新加载证书数据
     this.career = CareerObjectiveModel.instance
     this.work = WorkExperienceModel.instance
     this.project = ProjectExperienceModel.instance
@@ -146,8 +138,7 @@ export struct ResumePage {
       selfEval: '',
       draftList: this.career.items,
       edu: this.edu.items,
-      // Mock: cert 已删除
-      cert: [],
+      cert: this.cert.items,
       // Mock: skill 已删除
       skill: [],
       work: this.work.items,
@@ -225,11 +216,25 @@ export struct ResumePage {
 
   @Builder
   certificateChips() {
-    // Mock: 已删除资格证书功能，使用 Text 替换
-    Text('资格证书功能已移除')
-      .fontSize(14)
-      .fontColor('#999')
-      .padding({ top: 4, bottom: 4 })
+    // 使用forceUpdate确保响应式更新
+    if (this.forceUpdate >= 0 && this.cert.items && this.cert.items.length > 0) {
+      Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Start }) {
+        ForEach(this.cert.items, (c: CertificateItem) => {
+          GrayText({ text: c.name })
+            .padding({
+              left: 10,
+              right: 10,
+              top: 6,
+              bottom: 6
+            })
+            .backgroundColor('#F5F5F5')
+            .borderRadius(4)
+            .margin({ right: 8, bottom: 8 })
+        }, (c: CertificateItem) => c.name)
+      }
+      .width('100%')
+      .margin({ top: 8 })
+    }
   }
 
   @Builder
@@ -264,6 +269,7 @@ export struct ResumePage {
         } else {
           Image(icAdd)
             .width(20)
+            .id(`section_add_${title}`)
             .onClick(() => {
               if (actionClick) {
                 actionClick()
@@ -321,8 +327,17 @@ export struct ResumePage {
       .padding({ top: 4, bottom: 4 })
     ResumeDivider({})
 
-    // Mock: 已删除资格证书功能，使用 Text 替换
-    this.sectionHeader('资格证书', false, '', () => {})
+    this.sectionHeader('资格证书', false, $r('app.media.ic_add'), () => {
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.RESUME_QUALIFICATION_CERTIFICATE_PAGE,
+        builder: wrapBuilder(QualificationCertificatePageBuilder)
+      }).then(() => {
+        // 页面返回后刷新证书数据
+        this.cert = QualificationCertificateModel.instance
+        this.cert.reload()
+        this.forceUpdate++
+      })
+    })
     this.certificateChips()
     ResumeDivider({ marginTop: 10, marginBottom: 10 })
   }
