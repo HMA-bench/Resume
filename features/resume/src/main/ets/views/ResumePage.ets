@@ -8,7 +8,7 @@ import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
 import { ResumeModel } from '../viewsmodel/ResumeModel'
 import { PersonalInfo, PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 import { PersonalInformationPageBuilder } from './BasicalInformationPage'
-// Mock: 已删除 EducationalBackgroundPageBuilder，教育背景页面功能已移除
+import { EducationalBackgroundPageBuilder } from './EducationalBackgroundPage'
 import { WorkExperiencePageBuilder } from './WorkExperiencePage'
 import { ProjectExperiencePageBuilder } from './ProjectExperiencePage'
 import { CareerObjectivePageBuilder } from './CareerObjectivePage'
@@ -16,7 +16,8 @@ import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
-// Mock: 已删除 EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel，教育背景、职业技能和资格证书功能已移除
+import { EducationalBackgroundModel, EducationItem } from '../viewsmodel/EducationalBackgroundModel'
+// Mock: 已删除 VocationalSkillModel、QualificationCertificateModel，职业技能和资格证书功能已移除
 import { WorkExperienceModel, WorkItem } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel, ProjectItem } from '../viewsmodel/ProjectExperienceModel'
 import { PersistenceV2 } from '@kit.ArkUI'
@@ -35,13 +36,6 @@ interface MockSelfEvaluation {
 
 interface MockVocationalSkill {
   skills: string[]
-}
-
-// Mock: 已删除 EducationalBackgroundModel、EducationItem，教育背景功能已移除
-@ObservedV2
-class MockEducationalBackgroundModel {
-  @Trace items: Array<object> = []
-  startEdit(): void {}
 }
 
 // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
@@ -64,8 +58,7 @@ export struct ResumePage {
   }
   @Local selfEval: MockSelfEvaluation = { content: '' }
   @Local career: CareerObjectiveModel = new CareerObjectiveModel()
-  // Mock: 已删除 EducationalBackgroundModel，教育背景功能已移除
-  @Local edu: MockEducationalBackgroundModel = new MockEducationalBackgroundModel()
+  @Local edu: EducationalBackgroundModel = new EducationalBackgroundModel()
   @Local skill: MockVocationalSkill = { skills: [] }
   // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
   @Local cert: MockQualificationCertificateModel = new MockQualificationCertificateModel()
@@ -100,8 +93,7 @@ export struct ResumePage {
       // Mock: SelfEvaluationModel.instance 已删除
       this.selfEval = { content: '' } as MockSelfEvaluation
       this.career = CareerObjectiveModel.instance
-      // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
-      this.edu = new MockEducationalBackgroundModel()
+      this.edu = EducationalBackgroundModel.instance
       // Mock: VocationalSkillModel.instance 已删除
       this.skill = { skills: [] } as MockVocationalSkill
       // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
@@ -131,13 +123,12 @@ export struct ResumePage {
       avatarUrlBase64: model.data.avatarUrlBase64
     }
 
-    // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
-    this.edu = new MockEducationalBackgroundModel()
     // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
     this.cert = new MockQualificationCertificateModel()
     this.career = CareerObjectiveModel.instance
     this.work = WorkExperienceModel.instance
     this.project = ProjectExperienceModel.instance
+    this.edu = EducationalBackgroundModel.instance
 
     // 处理个人信息数据，处理空值和默认头像
     let personalData: object = Object({
@@ -154,8 +145,7 @@ export struct ResumePage {
       // Mock: selfEval 已删除
       selfEval: '',
       draftList: this.career.items,
-      // Mock: edu 已删除
-      edu: [],
+      edu: this.edu.items,
       // Mock: cert 已删除
       cert: [],
       // Mock: skill 已删除
@@ -288,13 +278,40 @@ export struct ResumePage {
 
   @Builder
   buildEduSkillCert() {
-    // Mock: 已删除教育背景功能，使用 Text 替换
-    this.sectionHeader('教育背景', false, '', () => {})
-    Text('教育背景功能已移除')
-      .fontSize(14)
-      .fontColor('#999')
-      .padding({ top: 4, bottom: 4 })
-    ResumeDivider({})
+    this.sectionHeader('教育背景', this.resumeVM.requireEducationBackground, $r('app.media.ic_add'), () => {
+      this.edu.startEdit(-1)
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.RESUME_EDUCATION_BACKGROUND_PAGE,
+        builder: wrapBuilder(EducationalBackgroundPageBuilder)
+      })
+    })
+    if (this.edu.items.length > 0) {
+      Column() {
+        ForEach(this.edu.items, (e: EducationItem, idx: number) => {
+          EducationCard({
+            school: e.school,
+            degree: e.degree,
+            major: e.major,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            onEditClick: () => {
+              this.edu.startEdit(idx, e)
+              phoneRouterControl.jumpPage({
+                pageName: RouterMap.RESUME_EDUCATION_BACKGROUND_PAGE,
+                builder: wrapBuilder(EducationalBackgroundPageBuilder)
+              })
+            }
+          })
+
+          if (idx === this.edu.items.length - 1) {
+            ResumeDivider({})
+          }
+        }, (e: EducationItem, idx: number) => `edu-${idx}-${this.forceUpdate}`)
+      }
+      .width('100%')
+    } else {
+      ResumeDivider({})
+    }
 
     // Mock: 已删除职业技能功能，使用 Text 替换
     this.sectionHeader('职业技能', false, '', () => {})
@@ -490,6 +507,7 @@ export struct ResumePage {
     }
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: false })
+    .id('resume_scroll')
   }
 
   build() {

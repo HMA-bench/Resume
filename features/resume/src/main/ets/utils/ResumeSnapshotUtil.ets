@@ -8,7 +8,8 @@ import { promptAction } from '@kit.ArkUI'
 import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 // Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
 import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
-// Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
+import { EducationalBackgroundModel } from '../viewsmodel/EducationalBackgroundModel'
+// Mock: 已删除 QualificationCertificateModel，资格证书模型功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { WorkExperienceModel } from '../viewsmodel/WorkExperienceModel'
 import { ProjectExperienceModel } from '../viewsmodel/ProjectExperienceModel'
@@ -44,8 +45,7 @@ export interface ResumeSnapshot {
   // Mock: 自我评价已删除
   selfEvaluation: MockSnapshotData
   careerObjective: object[] // 求职意向
-  // Mock: 教育背景已删除
-  educationalBackground: object[]
+  educationalBackground: object[] // 教育背景
   // 可选项
   projectExperience?: object[] // 项目经验
   workExperience?: object[] // 工作经历
@@ -81,7 +81,7 @@ export class ResumeSnapshotUtil {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
-    // Mock: EducationalBackgroundModel.instance 已删除
+    const edu: EducationalBackgroundModel = EducationalBackgroundModel.instance
     const project: ProjectExperienceModel = ProjectExperienceModel.instance
 
     // 检查基本信息
@@ -90,7 +90,7 @@ export class ResumeSnapshotUtil {
       return false
     }
 
-    // Mock: 教育背景检查已删除
+    // Mock: 自我评价检查已删除
 
     // 检查求职意向
     if (!career.items || career.items.length === 0) {
@@ -99,7 +99,10 @@ export class ResumeSnapshotUtil {
     }
 
     // 检查教育背景
-    // Mock: 已删除
+    if (!edu.items || edu.items.length === 0) {
+      promptAction.showToast({ message: '请先添加教育背景' })
+      return false
+    }
 
     return true
   }
@@ -111,7 +114,7 @@ export class ResumeSnapshotUtil {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
-    // Mock: EducationalBackgroundModel.instance 已删除
+    const edu: EducationalBackgroundModel = EducationalBackgroundModel.instance
     const project: ProjectExperienceModel = ProjectExperienceModel.instance
     const work: WorkExperienceModel = WorkExperienceModel.instance
     // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
@@ -143,8 +146,7 @@ export class ResumeSnapshotUtil {
       personalInfo: personalInfoSnapshot,
       selfEvaluation: selfEvaluationSnapshot,
       careerObjective: JSON.parse(JSON.stringify(career.items)),
-      // Mock: educationalBackground 已删除
-      educationalBackground: [],
+      educationalBackground: JSON.parse(JSON.stringify(edu.items)),
       // 可选项
       projectExperience: project.items.length > 0 ? JSON.parse(JSON.stringify(project.items)) : undefined,
       workExperience: work.items.length > 0 ? JSON.parse(JSON.stringify(work.items)) : undefined,
