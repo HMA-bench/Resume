@@ -3,8 +3,9 @@
  * 展示所有可用的简历模板,支持筛选、搜索和查看模板详情
  */
 
-import { RouterMap, getMedia, BreakpointModel, BarVM, GlobalContext } from 'common';
+import { RouterMap, getMedia, BreakpointModel, BarVM } from 'common';
 import { phoneRouterControl } from 'oh_router';
+import { TemplateDetailPageBuilder } from './TemplateDetailPage';
 import { TemplateModel } from '../viewsmodel/TemplateModel';
 import { TemplateCard } from '../viewsmodel/TemplateModel';
 import { FilterSheetContent } from '../comp/FilterSheet';
@@ -199,11 +200,11 @@ export struct TemplatePage {
                       }
                       .id(`template_card_${item.name}`)
                       .onClick(() => {
-                        // Mock: 已删除 TemplateDetailPage 组件，使用 Toast 提示替代
                         this.templateModelVM.selectedTemplate = item
-                        if (GlobalContext.getUIContext().getPromptAction()) {
-                          GlobalContext.getUIContext().getPromptAction().showToast({ message: '已选择模板: ' + item.name })
-                        }
+                        phoneRouterControl.jumpPage({
+                          pageName: RouterMap.TEMPLATE_DETAIL_PAGE,
+                          builder: wrapBuilder(TemplateDetailPageBuilder)
+                        })
                       })
                     }
                     .margin({ top: 8 })
