@@ -9,6 +9,7 @@ import qualificationCertificatePageUITest from './QualificationCertificatePage.t
 import descriptionEditingPageUITest from './DescriptionEditingPage.test';
 import templatePageUITest from './TemplatePage.test';
 import templateDetailPageUITest from './TemplateDetailPage.test';
+import searchPageUITest from './SearchPage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -22,4 +23,5 @@ export default function testsuite() {
   descriptionEditingPageUITest();
   templatePageUITest();
   templateDetailPageUITest();
+  searchPageUITest();
 }

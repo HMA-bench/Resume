@@ -5,11 +5,13 @@
 
 import { RouterMap, getMedia, BreakpointModel, BarVM } from 'common';
 import { phoneRouterControl } from 'oh_router';
+import { SearchPageBuilder } from './SearchPage';
 import { TemplateDetailPageBuilder } from './TemplateDetailPage';
 import { TemplateModel } from '../viewsmodel/TemplateModel';
 import { TemplateCard } from '../viewsmodel/TemplateModel';
 import { FilterSheetContent } from '../comp/FilterSheet';
 import { AppStorageV2 } from '@kit.ArkUI';
+import { SearchController } from '../viewsmodel/SearchModel';
 
 @Builder
 export function TemplatePageBuilder() {
@@ -114,7 +116,9 @@ export struct TemplatePage {
             .id('templateSearch')
             .width('100%')
             .onClick(() => {
-              // Mock: 已删除 SearchPage 组件，使用筛选功能替代
+              // 清除之前的搜索关键词
+              SearchController.instance.searchCondition = '';
+              SearchController.instance.isShowResult = false;
               // 恢复到筛选状态:如果有筛选条件则显示筛选结果，否则显示全部
               const savedItems = AppStorage.get<string[]>('filterSelectedItems')
               if (savedItems && savedItems.length > 0) {
@@ -124,6 +128,10 @@ export struct TemplatePage {
                 // 无筛选条件，显示全部模板
                 this.templateModelVM.applyFilter('')
               }
+              phoneRouterControl.jumpPage({
+                pageName: RouterMap.SEARCH_PAGE,
+                builder: wrapBuilder(SearchPageBuilder)
+              });
             })
 
             Row() {
@@ -275,8 +283,10 @@ export struct TemplatePage {
       .height('100%')
     }
     .onBackPressed(() => {
-      // Mock: 已删除 SearchPage 组件，返回上一页
-      phoneRouterControl.popPage()
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.SEARCH_PAGE,
+        builder: wrapBuilder(SearchPageBuilder)
+      })
       return true
     })
     .hideTitleBar(true)
