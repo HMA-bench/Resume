@@ -4,8 +4,8 @@
  */
 
 import { phoneRouterControl } from 'oh_router'
-import { GlobalContext } from 'common'
 import { TemplateModel } from '../viewsmodel/TemplateModel'
+import { TemplatePreviewPageBuilder } from '../views/TemplatePreviewPage'
 import { ResumePageBuilder } from 'resume'
 
 @CustomDialog
@@ -31,11 +31,8 @@ export struct TemplateApplyingDialog {
         if (this.jumpTarget === 'resume') {
           phoneRouterControl.jumpPage({ pageName: 'ResumePage', builder: wrapBuilder(ResumePageBuilder) })
         } else {
-          // Mock: 已删除 TemplatePreviewPage 组件，使用 Toast 提示替代
           TemplateModel.instance.setApplied(true)
-          if (GlobalContext.getUIContext().getPromptAction()) {
-            GlobalContext.getUIContext().getPromptAction().showToast({ message: '模板已应用' })
-          }
+          phoneRouterControl.jumpPage({ pageName: 'TemplatePreviewPage', builder: wrapBuilder(TemplatePreviewPageBuilder) })
         }
       } else {
         this.tick()
