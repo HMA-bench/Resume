@@ -5,7 +5,9 @@ export { PersonalInformationModel } from './src/main/ets/viewsmodel/BasicalInfor
 
 // Mock: 已删除 SelfEvaluationModel，导出已移除
 
-// Mock: 已删除 CareerObjectiveModel、CareerObjectiveItem，求职意向功能已移除
+export { CareerObjectiveModel } from './src/main/ets/viewsmodel/CareerObjectiveModel';
+
+export { CareerObjectiveItem } from './src/main/ets/viewsmodel/CareerObjectiveModel';
 
 // Mock: 已删除 WorkExperienceModel、WorkItem，工作经历功能已移除
 
