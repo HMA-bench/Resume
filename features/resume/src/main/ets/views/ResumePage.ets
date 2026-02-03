@@ -8,10 +8,12 @@ import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
 import { ResumeModel } from '../viewsmodel/ResumeModel'
 import { PersonalInfo, PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 import { PersonalInformationPageBuilder } from './BasicalInformationPage'
-// Mock: 已删除 CareerObjectivePageBuilder、WorkExperiencePageBuilder、EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，求职意向、工作经历、教育背景和项目经验页面功能已移除
+// Mock: 已删除 WorkExperiencePageBuilder、EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，工作经历、教育背景和项目经验页面功能已移除
+import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 // Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
-// Mock: 已删除 CareerObjectiveModel、CareerObjectiveItem、VocationalSkillModel，求职意向和职业技能模型功能已移除
+// Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
+import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 // Mock: 已删除 WorkExperienceModel、WorkItem、EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel、ProjectExperienceModel、ProjectItem，工作经历、教育背景、职业技能、资格证书和项目经验功能已移除
 import { PersistenceV2 } from '@kit.ArkUI'
 import { phoneRouterControl } from 'oh_router'
@@ -45,13 +47,6 @@ class MockQualificationCertificateModel {
   reload(): void {}
 }
 
-// Mock: 已删除 CareerObjectiveModel，求职意向功能已移除
-@ObservedV2
-class MockCareerObjectiveModel {
-  @Trace items: Array<object> = []
-  startEdit(): void {}
-}
-
 // Mock: 已删除 WorkExperienceModel，工作经历功能已移除
 @ObservedV2
 class MockWorkExperienceModel {
@@ -78,8 +73,7 @@ export struct ResumePage {
     avatarUrlBase64: ''
   }
   @Local selfEval: MockSelfEvaluation = { content: '' }
-  // Mock: 已删除 CareerObjectiveModel，求职意向功能已移除
-  @Local career: MockCareerObjectiveModel = new MockCareerObjectiveModel()
+  @Local career: CareerObjectiveModel = new CareerObjectiveModel()
   // Mock: 已删除 EducationalBackgroundModel，教育背景功能已移除
   @Local edu: MockEducationalBackgroundModel = new MockEducationalBackgroundModel()
   @Local skill: MockVocationalSkill = { skills: [] }
@@ -117,8 +111,7 @@ export struct ResumePage {
       // Note: personal (Info will be loaded in loadAllData
       // Mock: SelfEvaluationModel.instance 已删除
       this.selfEval = { content: '' } as MockSelfEvaluation
-      // Mock: 已删除 CareerObjectiveModel.instance，求职意向功能已移除
-      this.career = new MockCareerObjectiveModel()
+      this.career = CareerObjectiveModel.instance
       // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
       this.edu = new MockEducationalBackgroundModel()
       // Mock: VocationalSkillModel.instance 已删除
@@ -156,8 +149,7 @@ export struct ResumePage {
     this.edu = new MockEducationalBackgroundModel()
     // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
     this.cert = new MockQualificationCertificateModel()
-    // Mock: 已删除 CareerObjectiveModel.instance，求职意向功能已移除
-    this.career = new MockCareerObjectiveModel()
+    this.career = CareerObjectiveModel.instance
     // Mock: 已删除 WorkExperienceModel.instance，工作经历功能已移除
     this.work = new MockWorkExperienceModel()
     // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
@@ -177,8 +169,7 @@ export struct ResumePage {
       personal: personalData,
       // Mock: selfEval 已删除
       selfEval: '',
-      // Mock: draftList 已删除，求职意向功能已移除
-      draftList: [],
+      draftList: this.career.items,
       // Mock: edu 已删除
       edu: [],
       // Mock: cert 已删除
@@ -352,12 +343,93 @@ export struct ResumePage {
           .padding({ top: 4, bottom: 4 })
         ResumeDivider({})
 
-        // Mock: 已删除求职意向功能，使用 Text 替换
-        this.sectionHeader('求职意向', false, '', () => {})
-        Text('求职意向功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-          .padding({ top: 4, bottom: 4 })
+        Row() {
+          Row() {
+            Text('求职意向')
+              .fontSize(16)
+              .lineHeight(19)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('sys.color.font_primary'))
+            if (this.resumeVM.requireCareerObjective) {
+              Text(' *')
+                .fontSize(18)
+                .fontColor('#C4272B')
+            }
+          }
+
+          Blank()
+          if (this.career.items.length < 1) {
+            Image($r('app.media.ic_add'))
+              .width(20)
+              .onClick(() => {
+                CareerObjectiveModel.instance.startEdit(-1)
+                phoneRouterControl.jumpPage({
+                  pageName: RouterMap.RESUME_CAREER_OBJECTIVE_PAGE,
+                  builder: wrapBuilder(CareerObjectivePageBuilder)
+                })
+              })
+          }
+        }
+        .width('100%')
+        .height(30)
+
+        if (this.career.items.length > 0) {
+          Column() {
+            ForEach(this.career.items, (ci: CareerObjectiveItem, index: number) => {
+              Row() {
+                Column({ space: 4 }) {
+                  // 意向职位
+                  Row({ space: 7 }) {
+                    if (ci.position) {
+                      Text(ci.position)
+                        .fontSize(14)
+                        .fontWeight(FontWeight.Bold)
+                        .fontColor($r('sys.color.font_primary'))
+                    }
+                    GrayText({
+                      text: ci.salary || '',
+                      fontSize: 14,
+                      lineHeight: 16,
+                      fontWeight: 700,
+                      fontColor: '#FF0A59F7'
+                    })
+                  }
+
+                  // 工作城市和行业
+                  Row() {
+                    if (ci.city) {
+                      GrayText({ text: ci.city })
+                    }
+                    if (ci.city && ci.industry) {
+                      GrayText({ text: '·' })
+                    }
+                    if (ci.industry) {
+                      GrayText({ text: ci.industry })
+                    }
+                  }
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+
+                SymbolGlyph($r('sys.symbol.chevron_right'))
+                  .fontSize('24vp')
+                  .fontColor([$r('sys.color.font_fourth')])
+              }
+              .width('100%')
+              .padding({ top: 12 })
+              .borderRadius(8)
+              .justifyContent(FlexAlign.SpaceBetween)
+              .onClick(() => {
+                // 点击已有数据，进入编辑模式
+                CareerObjectiveModel.instance.startEdit(index, ci)
+                phoneRouterControl.jumpPage({
+                  pageName: RouterMap.RESUME_CAREER_OBJECTIVE_PAGE,
+                  builder: wrapBuilder(CareerObjectivePageBuilder)
+                })
+              })
+            }, (ci: CareerObjectiveItem, index: number) => `career-${index}-${this.forceUpdate}`)
+          }
+        }
         ResumeDivider({})
 
         // Mock: 已删除工作经历功能，使用 Text 替换

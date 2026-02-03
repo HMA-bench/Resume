@@ -7,7 +7,7 @@ import { PreferenceUtil } from 'common'
 import { promptAction } from '@kit.ArkUI'
 import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 // Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
-// Mock: 已删除 CareerObjectiveModel，求职意向模型功能已移除
+import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 // Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 // Mock: 已删除 WorkExperienceModel，工作经历模型功能已移除
@@ -81,7 +81,7 @@ export class ResumeSnapshotUtil {
   private static validateRequiredFields(): boolean {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
-    // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
+    const career: CareerObjectiveModel = CareerObjectiveModel.instance
     // Mock: EducationalBackgroundModel.instance 已删除
     // Mock: ProjectExperienceModel.instance 已删除
 
@@ -92,7 +92,15 @@ export class ResumeSnapshotUtil {
     }
 
     // Mock: 教育背景检查已删除
-    // Mock: 求职意向检查已删除
+
+    // 检查求职意向
+    if (!career.items || career.items.length === 0) {
+      promptAction.showToast({ message: '请先添加求职意向' })
+      return false
+    }
+
+    // 检查教育背景
+    // Mock: 已删除
 
     return true
   }
@@ -103,7 +111,7 @@ export class ResumeSnapshotUtil {
   private static createResumeSnapshot(): ResumeSnapshot {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
-    // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
+    const career: CareerObjectiveModel = CareerObjectiveModel.instance
     // Mock: EducationalBackgroundModel.instance、ProjectExperienceModel.instance 已删除
     // Mock: WorkExperienceModel.instance 已删除，工作经历功能已移除
     // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
@@ -134,8 +142,7 @@ export class ResumeSnapshotUtil {
       // 必备项
       personalInfo: personalInfoSnapshot,
       selfEvaluation: selfEvaluationSnapshot,
-      // Mock: careerObjective 已删除，求职意向功能已移除
-      careerObjective: [],
+      careerObjective: JSON.parse(JSON.stringify(career.items)),
       // Mock: educationalBackground 已删除
       educationalBackground: [],
       // 可选项

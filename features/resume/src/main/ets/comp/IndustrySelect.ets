@@ -6,7 +6,7 @@
 import { CommonHeader } from 'common'
 import { OHPage, phoneRouterControl } from 'oh_router'
 // Mock: 已删除 WorkExperienceModel，工作经历模型功能已移除
-// Mock: 已删除 CareerObjectiveModel，求职意向模型功能已移除
+import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 import { promptAction } from '@kit.ArkUI'
 
 export interface IndustrySelectParams {
@@ -103,8 +103,7 @@ export struct IndustrySelectPage {
         let currentIndustry = ''
 
         if (lastEditPage === 'career') {
-          // Mock: CareerObjectiveModel.instance 已删除，使用空字符串
-          currentIndustry = ''
+          currentIndustry = CareerObjectiveModel.instance.draft.industry
         } else {
           // Mock: WorkExperienceModel.instance 已删除，使用空字符串
           currentIndustry = ''
@@ -305,7 +304,10 @@ export struct IndustrySelectPage {
       const industryStr = values.join(',')
 
       // 直接根据来源页面标记判断，不再根据草稿内容猜测
-      // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
+      const lastEditPage = AppStorage.get<string>('lastEditPage')
+      if (lastEditPage === 'career') {
+        CareerObjectiveModel.instance.setDraftIndustry(industryStr)
+      }
       // Mock: WorkExperienceModel.instance 已删除，工作经历功能已移除
     } catch (e) {
     }
