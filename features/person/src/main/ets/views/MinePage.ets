@@ -10,8 +10,7 @@ import { phoneRouterControl } from 'oh_router'
 import { SetUpPageBuilder } from './SetupPage'
 import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
 import { BuildFeedbackSubmitPage } from 'feedback'
-// Mock: 已删除 LoginPageBuilder 导入
-// import { LoginPageBuilder } from './LoginPage'
+import { LoginPageBuilder } from './LoginPage'
 import { FavoritesPageBuilder } from './MyFavoritesPage'
 import { UserItem } from '../comp/UserItem'
 import { OuterFrameCard } from '../comp/OuterFrameCard'
@@ -78,12 +77,10 @@ export struct MinePage {
     }
     .onClick(() => {
       if (!this.userInfo?.isLogin) {
-        // Mock: 已删除登录页面跳转功能，使用提示信息替代
-        this.getUIContext().getPromptAction().showToast({ message: '登录功能已移除', duration: 2000 });
-        // phoneRouterControl.jumpPage({
-        //   pageName: RouterMap.LOGIN_PAGE,
-        //   builder: wrapBuilder(LoginPageBuilder)
-        // })
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.LOGIN_PAGE,
+          builder: wrapBuilder(LoginPageBuilder)
+        })
       } else {
         phoneRouterControl.jumpPage({
           pageName: RouterMap.PERSONAL_CENTER_PAGE,
@@ -136,12 +133,10 @@ export struct MinePage {
                 })
               } else {
                 // 非设置页面、简历页面和收藏页面需要登录
-                // Mock: 已删除登录页面跳转功能，使用提示信息替代
-                this.getUIContext().getPromptAction().showToast({ message: '登录功能已移除，请先登录', duration: 2000 });
-                // phoneRouterControl.jumpPage({
-                //   pageName: RouterMap.LOGIN_PAGE,
-                //   builder: wrapBuilder(LoginPageBuilder)
-                // })
+                phoneRouterControl.jumpPage({
+                  pageName: RouterMap.LOGIN_PAGE,
+                  builder: wrapBuilder(LoginPageBuilder)
+                })
               }
             }
           })
