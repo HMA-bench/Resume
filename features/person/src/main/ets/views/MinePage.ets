@@ -16,7 +16,7 @@ import { BuildFeedbackSubmitPage } from 'feedback'
 // Mock: 已删除 FavoritesPageBuilder 导入
 import { UserItem } from '../comp/UserItem'
 import { OuterFrameCard } from '../comp/OuterFrameCard'
-// Mock: 已删除 MyResumePageBuilder 导入
+import { MyResumePageBuilder } from './MyResumePage'
 
 @ComponentV2
 export struct MinePage {
@@ -24,8 +24,7 @@ export struct MinePage {
   @Local breakPointModel: BreakpointModel = AppStorageV2.connect(BreakpointModel, () => new BreakpointModel())!;
   @Local userInfo: UserInfo = PersistenceV2.connect(UserInfo, () => new UserInfo())!;
   @Local mineTopArr: MineItem[] = [
-    // Mock: 已删除我的简历页面，使用 mock builder 替换
-    new MineItem('我的简历', wrapBuilder(MockMyResumePageBuilder),
+    new MineItem('我的简历', wrapBuilder(MyResumePageBuilder),
       RouterMap.MY_RESUME_PAGE),
     // Mock: 已删除我的收藏页面，使用 mock builder 替换
     new MineItem('我的收藏', wrapBuilder(MockFavoritesPageBuilder),
@@ -117,13 +116,11 @@ export struct MinePage {
           .onClick(() => {
             // 设置多个点击
             if (this.userInfo?.isLogin && item.url) {
-              // Mock: 已删除设置页面、我的收藏和我的简历页面跳转功能，使用提示信息替代
+              // Mock: 已删除设置页面和我的收藏页面跳转功能，使用提示信息替代
               if (item.url === RouterMap.SET_UP_PAGE) {
                 this.getUIContext().getPromptAction().showToast({ message: '设置功能已移除', duration: 2000 });
               } else if (item.url === RouterMap.MY_FAVORITES_PAGE) {
                 this.getUIContext().getPromptAction().showToast({ message: '我的收藏功能已移除', duration: 2000 });
-              } else if (item.url === RouterMap.MY_RESUME_PAGE) {
-                this.getUIContext().getPromptAction().showToast({ message: '我的简历功能已移除', duration: 2000 });
               } else {
                 phoneRouterControl.jumpPage({
                   pageName: item.url,
@@ -142,8 +139,11 @@ export struct MinePage {
                 // Mock: 已删除我的收藏页面跳转功能，使用提示信息替代
                 this.getUIContext().getPromptAction().showToast({ message: '我的收藏功能已移除，请先登录', duration: 2000 });
               } else if (item.url && item.url === RouterMap.MY_RESUME_PAGE) {
-                // Mock: 已删除我的简历页面跳转功能，使用提示信息替代
-                this.getUIContext().getPromptAction().showToast({ message: '我的简历功能已移除，请先登录', duration: 2000 });
+                // 我的简历页面为本地数据页面，无需登录即可访问
+                phoneRouterControl.jumpPage({
+                  pageName: item.url,
+                  builder: item.builder
+                })
               } else {
                 // 非设置页面、收藏页面和简历页面需要登录
                 // Mock: 已删除登录页面跳转功能，使用提示信息替代
@@ -235,10 +235,4 @@ export function MockSetUpPageBuilder() {
 @Builder
 export function MockFavoritesPageBuilder() {
   Text('我的收藏功能已移除')
-}
-
-// Mock: 已删除 MyResumePageBuilder，使用 Text 组件替换
-@Builder
-export function MockMyResumePageBuilder() {
-  Text('我的简历功能已移除')
 }

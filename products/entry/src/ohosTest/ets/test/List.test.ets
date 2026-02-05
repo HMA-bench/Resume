@@ -11,6 +11,7 @@ import templatePageUITest from './TemplatePage.test';
 import templateDetailPageUITest from './TemplateDetailPage.test';
 import searchPageUITest from './SearchPage.test';
 import minePageUITest from './MinePage.test';
+import myResumePageUITest from './MyResumePage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -26,4 +27,5 @@ export default function testsuite() {
   templateDetailPageUITest();
   searchPageUITest();
   minePageUITest();
+  myResumePageUITest();
 }
