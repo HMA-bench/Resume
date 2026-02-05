@@ -1,7 +1,6 @@
 import { BarVM, GlobalContext, PreferenceConstant, PreferenceUtil, RouterMap } from 'common';
 import { phoneRouterControl } from 'oh_router';
-// Mock: 已删除 PrivacyAgreementPageBuilder 导入
-// import { PrivacyAgreementPageBuilder } from 'person';
+import { PrivacyAgreementPageBuilder } from 'person';
 import { IndexVM } from '../viewmodels/IndexVM';
 import { HomePageBuilder } from './HomePage';
 import { HomeModel } from '../viewmodels/HomeModel';
@@ -74,10 +73,10 @@ struct Index {
       this.topPageName === RouterMap.MY_FAVORITES_PAGE) {
       return '#FFFFFF'
     }
-    // Mock: 已删除隐私授权页面
-    // if (this.topPageName === RouterMap.PRIVACY_AGREEMENT_PAGE) {
-    //   return '#FFFFFF'
-    // }
+    // 隐私授权页面使用白色底栏
+    if (this.topPageName === RouterMap.PRIVACY_AGREEMENT_PAGE) {
+      return '#FFFFFF'
+    }
     // 前两个Tab页（以及默认情况）改为灰色底栏
     return $r('sys.color.background_secondary')
   }
@@ -124,21 +123,20 @@ struct Index {
     this.vm.displayOrientationListener();
     let isFirstLaunch = PreferenceUtil.getInstance(GlobalContext.getUIAbilityContext())
       .get(PreferenceConstant.FIRST_LAUNCH, true) as boolean
-    // Mock: 已删除隐私政策页面跳转逻辑，直接跳转主页
-    // if (isFirstLaunch) {
-    //   //隐私政策
-    //   phoneRouterControl.jumpPage({
-    //     pageName: RouterMap.PRIVACY_AGREEMENT_PAGE,
-    //     builder: wrapBuilder(PrivacyAgreementPageBuilder),
-    //     onPop: (popInfo: PopInfo) => {
-    //       phoneRouterControl.replacePage({
-    //         pageName: RouterMap.MAIN_PAGE,
-    //         builder: wrapBuilder(HomePageBuilder)
-    //       })
-    //     }
-    //   })
-    //   return;
-    // }
+    if (isFirstLaunch) {
+      //隐私政策
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.PRIVACY_AGREEMENT_PAGE,
+        builder: wrapBuilder(PrivacyAgreementPageBuilder),
+        onPop: (popInfo: PopInfo) => {
+          phoneRouterControl.replacePage({
+            pageName: RouterMap.MAIN_PAGE,
+            builder: wrapBuilder(HomePageBuilder)
+          })
+        }
+      })
+      return;
+    }
     phoneRouterControl.replacePage({
       pageName: RouterMap.MAIN_PAGE,
       builder: wrapBuilder(HomePageBuilder)
