@@ -4,12 +4,12 @@ import { PreferenceUtil } from 'common'
 import { TimeUtil } from 'common'
 import { TemplateCard, TemplateModel } from 'template'
 import { promptAction, AppStorageV2 } from '@kit.ArkUI'
-// Mock: 已删除 MyResumeDetailPageBuilder 导入
+import { MyResumeDetailPageBuilder } from './MyResumeDetailPage'
 import { ResumeSnapshotUtil, ResumeItem, FilterTags } from 'resume'
 import { ManageBottomBar } from '../comp/ManageBottomBar'
 import { DeleteDialogController, DeleteDialogParams } from '../comp/DeleteDialogController'
 import { ResumeNameEditDialogController, ResumeNameEditParams } from '../comp/ResumeNameEditDialog'
-// Mock: 已删除 MyResumeRouterParams 导入
+import { MyResumeRouterParams } from '../viewmodel/MyResumeDetailModel'
 
 
 @Builder
@@ -201,42 +201,40 @@ export struct MyResumePage {
   }
 
   private viewTemplate(item: ResumeItem) {
-    // Mock: 已删除简历详情页面跳转功能，使用提示信息替代
-    this.getUIContext().getPromptAction().showToast({ message: '简历详情页面功能已移除', duration: 2000 });
-    // const vm = TemplateModel.instance
-    //
-    // // 从 templateCards 中找到匹配的模板
-    // let matchedTemplate: TemplateCard | null = null
-    //
-    // // 如果有 filterTags，尝试精确匹配
-    // if (item.filterTags) {
-    //   for (const card of vm.templateCards) {
-    //     if (card.filterTags?.industry === item.filterTags.industry &&
-    //       card.filterTags?.position === item.filterTags.position &&
-    //       card.filterTags?.style === item.filterTags.style) {
-    //       matchedTemplate = card
-    //       break
-    //     }
-    //   }
-    // }
-    //
-    // // 如果没有精确匹配，使用第一个模板作为基础
-    // if (!matchedTemplate && vm.templateCards.length > 0) {
-    //   matchedTemplate = vm.templateCards[0]
-    // }
-    //
-    // // 设置选中的模板
-    // vm.selectedTemplate = matchedTemplate
-    // vm.setApplied(item.applied === true)
-    //
-    // // 使用 AppStorage 传递参数（包括简历ID）
-    // AppStorage.setOrCreate('currentResumeName', item.name)
-    // AppStorage.setOrCreate('currentResumeId', item.id)
-    // phoneRouterControl.jumpPage({
-    //   pageName: 'MyResumeDetailPage',
-    //   builder: wrapBuilder(MyResumeDetailPageBuilder),
-    //   param: { type: item.filterTags?.style } as MyResumeRouterParams
-    // })
+    const vm = TemplateModel.instance
+
+    // 从 templateCards 中找到匹配的模板
+    let matchedTemplate: TemplateCard | null = null
+
+    // 如果有 filterTags，尝试精确匹配
+    if (item.filterTags) {
+      for (const card of vm.templateCards) {
+        if (card.filterTags?.industry === item.filterTags.industry &&
+          card.filterTags?.position === item.filterTags.position &&
+          card.filterTags?.style === item.filterTags.style) {
+          matchedTemplate = card
+          break
+        }
+      }
+    }
+
+    // 如果没有精确匹配，使用第一个模板作为基础
+    if (!matchedTemplate && vm.templateCards.length > 0) {
+      matchedTemplate = vm.templateCards[0]
+    }
+
+    // 设置选中的模板
+    vm.selectedTemplate = matchedTemplate
+    vm.setApplied(item.applied === true)
+
+    // 使用 AppStorage 传递参数（包括简历ID）
+    AppStorage.setOrCreate('currentResumeName', item.name)
+    AppStorage.setOrCreate('currentResumeId', item.id)
+    phoneRouterControl.jumpPage({
+      pageName: 'MyResumeDetailPage',
+      builder: wrapBuilder(MyResumeDetailPageBuilder),
+      param: { type: item.filterTags?.style } as MyResumeRouterParams
+    })
   }
 
   // 简历卡片构建器
