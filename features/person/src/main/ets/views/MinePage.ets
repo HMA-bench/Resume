@@ -7,7 +7,7 @@ import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI'
 import { BreakpointModel, getMedia, RouterMap, TCLogger, UserInfo } from 'common'
 import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
-// Mock: 已删除 SetUpPageBuilder 导入
+import { SetUpPageBuilder } from './SetupPage'
 // Mock: 已删除 EditPersonalCenterBuilder 导入
 // import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
 import { BuildFeedbackSubmitPage } from 'feedback'
@@ -32,8 +32,7 @@ export struct MinePage {
   @Local mineBottomArr: MineItem[] = [
     new MineItem('意见反馈', wrapBuilder(BuildFeedbackSubmitPage),
       RouterMap.FEEDBACK_PAGE),
-    // Mock: 已删除设置页面，使用 mock builder 替换
-    new MineItem('设置', wrapBuilder(MockSetUpPageBuilder), RouterMap.SET_UP_PAGE),
+    new MineItem('设置', wrapBuilder(SetUpPageBuilder), RouterMap.SET_UP_PAGE),
   ]
 
   aboutToAppear(): void {
@@ -115,23 +114,17 @@ export struct MinePage {
           .onClick(() => {
             // 设置多个点击
             if (this.userInfo?.isLogin && item.url) {
-              // Mock: 已删除设置页面跳转功能，使用提示信息替代
-              if (item.url === RouterMap.SET_UP_PAGE) {
-                this.getUIContext().getPromptAction().showToast({ message: '设置功能已移除', duration: 2000 });
-              } else {
+              phoneRouterControl.jumpPage({
+                pageName: item.url,
+                builder: item.builder
+              })
+            } else {
+              if (item.url && item.url === RouterMap.SET_UP_PAGE) {
+                // 设置页面不登录也可进入
                 phoneRouterControl.jumpPage({
                   pageName: item.url,
                   builder: item.builder
                 })
-              }
-            } else {
-              if (item.url && item.url === RouterMap.SET_UP_PAGE) {
-                // Mock: 已删除设置页面跳转功能，使用提示信息替代
-                this.getUIContext().getPromptAction().showToast({ message: '设置功能已移除', duration: 2000 });
-                // phoneRouterControl.jumpPage({
-                //   pageName: item.url,
-                //   builder: item.builder
-                // })
               } else if (item.url && item.url === RouterMap.MY_RESUME_PAGE) {
                 // 我的简历页面为本地数据页面，无需登录即可访问
                 phoneRouterControl.jumpPage({
@@ -223,10 +216,4 @@ export struct MinePage {
 @Builder
 export function MinePageBuilder() {
   MinePage()
-}
-
-// Mock: 已删除 SetUpPageBuilder，使用 Text 组件替换
-@Builder
-export function MockSetUpPageBuilder() {
-  Text('设置功能已移除')
 }

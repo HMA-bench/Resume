@@ -62,5 +62,7 @@ export class RouterMap {
   public static readonly RESUME_CITY_SELECT_PAGE = 'CitySelectPage'
   // 简历-资格证书选择
   public static readonly RESUME_QUALIFICATION_CERTIFICATE_PAGE = 'QualificationCertificatePage'
+  // 系统消息页面
+  public static readonly SYS_MESSAGE_PAGE = 'SysMessagePage'
 }
 

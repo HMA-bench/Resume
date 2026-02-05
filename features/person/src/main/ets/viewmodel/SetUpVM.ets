@@ -75,10 +75,12 @@ export class SettingAboutVM {
     CacheUtil.clearCache()
     this.cacheSize = '0.00KB'
     // 显示成功提示
-    this.ctx.getPromptAction().showToast({
-      message: '缓存清除成功',
-      duration: 2000
-    });
+    if (this.ctx) {
+      this.ctx.getPromptAction().showToast({
+        message: '缓存清除成功',
+        duration: 2000
+      });
+    }
     TCLogger.info(this.logTag, 'clean cache completed');
   }
 
