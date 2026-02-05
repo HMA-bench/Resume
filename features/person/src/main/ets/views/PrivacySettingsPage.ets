@@ -2,10 +2,8 @@ import { ProtocolRouterParams, ProtocolWebViewBuilder } from 'aggregated_login';
 import { BreakpointModel, CommonHeader, RouterMap } from 'common';
 import { phoneRouterControl } from 'oh_router';
 import { UserInfoRow } from '../comp/UserInfoRow';
-// Mock: 已删除 Privacy3rdPartySharePageBuilder 导入
-// import { Privacy3rdPartySharePageBuilder } from './Privacy3rdPartySharePage';
-// Mock: 已删除 PrivacyInfoCollectPageBuilder 导入
-// import { PrivacyInfoCollectPageBuilder } from './PrivacyInfoCollectPage';
+import { Privacy3rdPartySharePageBuilder } from './Privacy3rdPartySharePage';
+import { PrivacyInfoCollectPageBuilder } from './PrivacyInfoCollectPage';
 import { AppStorageV2 } from '@kit.ArkUI';
 import { ProtocolData } from './LoginPage';
 import { GenericCard } from '../comp/GenericCard';
@@ -62,10 +60,25 @@ export struct PrivacySettingsPage {
             }
 
             GenericCard() {
-              // Mock: 已删除第三方信息共享清单和个人信息收集清单功能，使用 Text 替换
-              Text('第三方信息共享清单和个人信息收集清单功能已移除')
-                .fontSize(14)
-                .fontColor($r('sys.color.ohos_id_color_text_secondary'))
+              UserInfoRow({
+                leftTitle: '第三方信息共享清单',
+                rightOnClick: () => {
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.PRIVACY_3RD_PARTY_SHARE_PAGE,
+                    builder: wrapBuilder(Privacy3rdPartySharePageBuilder)
+                  })
+                }
+              })
+              this.line()
+              UserInfoRow({
+                leftTitle: '个人信息收集清单',
+                rightOnClick: () => {
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.PRIVACY_INFO_COLLECT_PAGE,
+                    builder: wrapBuilder(PrivacyInfoCollectPageBuilder)
+                  })
+                }
+              })
             }
           }
           .height(388)

@@ -255,4 +255,4 @@ export class QualificationCertificateModel extends BaseViewModel {
     }
     return QualificationCertificateModel._instance
   }
-}
+}
