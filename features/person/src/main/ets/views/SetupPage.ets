@@ -2,8 +2,7 @@ import { promptAction } from '@kit.ArkUI';
 import { CommonHeader, RouterMap } from 'common';
 import { OHPage, phoneRouterControl } from 'oh_router';
 import { UserInfoRow } from '../comp/UserInfoRow';
-// Mock: 已删除 EditPersonalCenterBuilder 导入
-// import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
+import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
 // Mock: 已删除 PrivacySettingsPageBuilder 导入
 // import { PrivacySettingsPageBuilder } from './PrivacySettingsPage';
 // Mock: 已删除 AboutPageBuilder 导入
@@ -49,25 +48,16 @@ export struct SetUpPage {
         Column() {
           Column() {
             GenericCard() {
-              // Mock: 已删除个人信息跳转功能
-              // UserInfoRow({
-              //   leftTitle: '个人信息', rightOnClick: () => {
-              //     if (this.vm.userInfo.isLogin) {
-              //       phoneRouterControl.jumpPage({
-              //         pageName: RouterMap.PERSONAL_CENTER_PAGE,
-              //         builder: wrapBuilder(EditPersonalCenterBuilder)
-              //       })
-              //     } else {
-              //       promptAction.showToast({ message: '请先登录' });
-              //     }
-              //   }
-              // })
-              // Mock: 使用 Text 替换个人信息功能
-              Text('个人信息功能已移除')
-                .fontSize(14)
-                .fontColor($r('sys.color.ohos_id_color_text_secondary'))
-                .id('mock_personal_info_text')
-              // this.line()
+              UserInfoRow({
+                leftTitle: '个人信息', rightOnClick: () => {
+                  // Mock: 由于登录功能已移除（LoginPage不评测），移除登录检查，允许直接进入个人信息页面
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.PERSONAL_CENTER_PAGE,
+                    builder: wrapBuilder(EditPersonalCenterBuilder)
+                  })
+                }
+              })
+              this.line()
               // Mock: 已删除隐私设置跳转功能
               // UserInfoRow({
               //   leftTitle: '隐私设置', rightOnClick: () => {

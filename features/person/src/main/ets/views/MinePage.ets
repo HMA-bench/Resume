@@ -8,8 +8,7 @@ import { BreakpointModel, getMedia, RouterMap, TCLogger, UserInfo } from 'common
 import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
 import { SetUpPageBuilder } from './SetupPage'
-// Mock: 已删除 EditPersonalCenterBuilder 导入
-// import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
+import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
 import { BuildFeedbackSubmitPage } from 'feedback'
 // Mock: 已删除 LoginPageBuilder 导入
 // import { LoginPageBuilder } from './LoginPage'
@@ -82,16 +81,14 @@ export struct MinePage {
         // Mock: 已删除登录页面跳转功能，使用提示信息替代
         this.getUIContext().getPromptAction().showToast({ message: '登录功能已移除', duration: 2000 });
         // phoneRouterControl.jumpPage({
-        //   pageName: RouterMap.LOGIN_PAGEra,
+        //   pageName: RouterMap.LOGIN_PAGE,
         //   builder: wrapBuilder(LoginPageBuilder)
         // })
       } else {
-        // Mock: 已删除个人中心页面跳转功能，使用提示信息替代
-        this.getUIContext().getPromptAction().showToast({ message: '个人中心功能已移除', duration: 2000 });
-        // phoneRouterControl.jumpPage({
-        //   pageName: RouterMap.PERSONAL_CENTER_PAGE,
-        //   builder: wrapBuilder(EditPersonalCenterBuilder)
-        // })
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.PERSONAL_CENTER_PAGE,
+          builder: wrapBuilder(EditPersonalCenterBuilder)
+        })
       }
     })
     .width('100%')

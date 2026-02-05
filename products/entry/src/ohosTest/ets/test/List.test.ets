@@ -14,6 +14,7 @@ import minePageUITest from './MinePage.test';
 import myResumePageUITest from './MyResumePage.test';
 import myFavoritesPageUITest from './MyFavoritesPage.test';
 import setupPageUITest from './SetupPage.test';
+import editPersonalCenterUITest from './EditPersonalCenterPage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -32,4 +33,5 @@ export default function testsuite() {
   myResumePageUITest();
   myFavoritesPageUITest();
   setupPageUITest();
+  editPersonalCenterUITest();
 }
