@@ -10,6 +10,7 @@ import descriptionEditingPageUITest from './DescriptionEditingPage.test';
 import templatePageUITest from './TemplatePage.test';
 import templateDetailPageUITest from './TemplateDetailPage.test';
 import searchPageUITest from './SearchPage.test';
+import minePageUITest from './MinePage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -24,4 +25,5 @@ export default function testsuite() {
   templatePageUITest();
   templateDetailPageUITest();
   searchPageUITest();
+  minePageUITest();
 }
