@@ -5,8 +5,7 @@ import { UserInfoRow } from '../comp/UserInfoRow';
 import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
 // Mock: 已删除 PrivacySettingsPageBuilder 导入
 // import { PrivacySettingsPageBuilder } from './PrivacySettingsPage';
-// Mock: 已删除 AboutPageBuilder 导入
-// import { AboutPageBuilder } from './AboutPage';
+import { AboutPageBuilder } from './AboutPage';
 import { SettingAboutVM } from '../viewmodel/SetUpVM';
 import { GenericCard } from '../comp/GenericCard';
 
@@ -90,20 +89,14 @@ export struct SetUpPage {
               }).id('version_check_row')
 
               this.line()
-              // Mock: 已删除关于我们跳转功能
-              // UserInfoRow({
-              //   leftTitle: '关于我们', rightOnClick: () => {
-              //     phoneRouterControl.jumpPage({
-              //       pageName: RouterMap.ABOUT_PAGE,
-              //       builder: wrapBuilder(AboutPageBuilder)
-              //     })
-              //   }
-              // })
-              // Mock: 使用 Text 替换关于我们功能
-              Text('关于我们功能已移除')
-                .fontSize(14)
-                .fontColor($r('sys.color.ohos_id_color_text_secondary'))
-                .id('mock_about_us_text')
+              UserInfoRow({
+                leftTitle: '关于我们', rightOnClick: () => {
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.ABOUT_PAGE,
+                    builder: wrapBuilder(AboutPageBuilder)
+                  })
+                }
+              })
             }
           }
           .height(388)
