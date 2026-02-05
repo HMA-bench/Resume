@@ -3,8 +3,7 @@ import { CommonHeader, RouterMap } from 'common';
 import { OHPage, phoneRouterControl } from 'oh_router';
 import { UserInfoRow } from '../comp/UserInfoRow';
 import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
-// Mock: 已删除 PrivacySettingsPageBuilder 导入
-// import { PrivacySettingsPageBuilder } from './PrivacySettingsPage';
+import { PrivacySettingsPageBuilder } from './PrivacySettingsPage';
 import { AboutPageBuilder } from './AboutPage';
 import { SettingAboutVM } from '../viewmodel/SetUpVM';
 import { GenericCard } from '../comp/GenericCard';
@@ -57,20 +56,14 @@ export struct SetUpPage {
                 }
               })
               this.line()
-              // Mock: 已删除隐私设置跳转功能
-              // UserInfoRow({
-              //   leftTitle: '隐私设置', rightOnClick: () => {
-              //     phoneRouterControl.jumpPage({
-              //       pageName: RouterMap.PRIVACY_SETTINGS_PAGE,
-              //       builder: wrapBuilder(PrivacySettingsPageBuilder)
-              //     })
-              //   }
-              // })
-              // Mock: 使用 Text 替换隐私设置功能
-              Text('隐私设置功能已移除')
-                .fontSize(14)
-                .fontColor($r('sys.color.ohos_id_color_text_secondary'))
-                .id('mock_privacy_settings_text')
+              UserInfoRow({
+                leftTitle: '隐私设置', rightOnClick: () => {
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.PRIVACY_SETTINGS_PAGE,
+                    builder: wrapBuilder(PrivacySettingsPageBuilder)
+                  })
+                }
+              })
             }
 
             GenericCard() {
