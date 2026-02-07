@@ -3,6 +3,7 @@ import resumePageUITest from './ResumePage.test';
 import basicalInformationPageUITest from './BasicalInformationPage.test';
 import careerObjectivePageUITest from './CareerObjectivePage.test';
 import workExperiencePageUITest from './WorkExperiencePage.test';
+import projectExperiencePageUITest from './ProjectExperiencePage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -10,4 +11,5 @@ export default function testsuite() {
   basicalInformationPageUITest();
   careerObjectivePageUITest();
   workExperiencePageUITest();
+  projectExperiencePageUITest();
 }

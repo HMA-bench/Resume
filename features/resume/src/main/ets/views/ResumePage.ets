@@ -8,8 +8,9 @@ import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
 import { ResumeModel } from '../viewsmodel/ResumeModel'
 import { PersonalInfo, PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 import { PersonalInformationPageBuilder } from './BasicalInformationPage'
-// Mock: 已删除 EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，教育背景和项目经验页面功能已移除
+// Mock: 已删除 EducationalBackgroundPageBuilder，教育背景页面功能已移除
 import { WorkExperiencePageBuilder } from './WorkExperiencePage'
+import { ProjectExperiencePageBuilder } from './ProjectExperiencePage'
 import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 // Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
@@ -448,13 +449,40 @@ export struct ResumePage {
           ResumeDivider({})
         }
 
-        // Mock: 已删除项目经验功能，使用 Text 替换
-        this.sectionHeader('项目经验', false, '', () => {})
-        Text('项目经验功能已移除')
-          .fontSize(14)
-          .fontColor('#999')
-          .padding({ top: 4, bottom: 4 })
-        ResumeDivider({})
+        this.sectionHeader('项目经验', false, $r('app.media.ic_add'), () => {
+          this.project.startEdit(-1)
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.RESUME_PROJECT_EXPERIENCE_PAGE,
+            builder: wrapBuilder(ProjectExperiencePageBuilder)
+          })
+        })
+        if (this.project.items.length > 0) {
+          Column() {
+            ForEach(this.project.items, (p: ProjectItem, idx: number) => {
+              ExperienceCard({
+                title: p.name,
+                subtitle: p.role,
+                description: p.description,
+                startDate: p.startDate,
+                endDate: p.endDate,
+                onEditClick: () => {
+                  this.project.startEdit(idx, p)
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.RESUME_PROJECT_EXPERIENCE_PAGE,
+                    builder: wrapBuilder(ProjectExperiencePageBuilder)
+                  })
+                }
+              })
+
+              if (idx === this.project.items.length - 1) {
+                ResumeDivider({})
+              }
+            }, (p: ProjectItem, idx: number) => `project-${idx}-${this.forceUpdate}`)
+          }
+          .width('100%')
+        } else {
+          ResumeDivider({})
+        }
         this.buildEduSkillCert()
       }
       .width('100%')
