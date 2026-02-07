@@ -13,7 +13,9 @@ export { WorkExperienceModel } from './src/main/ets/viewsmodel/WorkExperienceMod
 
 export { WorkItem } from './src/main/ets/viewsmodel/WorkExperienceModel';
 
-// Mock: 已删除 ProjectItem、ProjectExperienceModel，项目经验功能已移除
+export { ProjectExperienceModel } from './src/main/ets/viewsmodel/ProjectExperienceModel';
+
+export { ProjectItem } from './src/main/ets/viewsmodel/ProjectExperienceModel';
 
 // Mock: 已删除 EducationalBackgroundModel、EducationItem，教育背景功能已移除
 

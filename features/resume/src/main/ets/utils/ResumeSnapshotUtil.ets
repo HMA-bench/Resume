@@ -11,7 +11,7 @@ import { CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
 // Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { WorkExperienceModel } from '../viewsmodel/WorkExperienceModel'
-// Mock: 已删除 ProjectExperienceModel，项目经验模型功能已移除
+import { ProjectExperienceModel } from '../viewsmodel/ProjectExperienceModel'
 
 // 模板标签接口
 export interface FilterTags {
@@ -47,8 +47,7 @@ export interface ResumeSnapshot {
   // Mock: 教育背景已删除
   educationalBackground: object[]
   // 可选项
-  // Mock: projectExperience 已删除
-  projectExperience?: object[]
+  projectExperience?: object[] // 项目经验
   workExperience?: object[] // 工作经历
   // Mock: 职业技能已删除
   vocationalSkill?: MockSnapshotData
@@ -83,7 +82,7 @@ export class ResumeSnapshotUtil {
     // Mock: SelfEvaluationModel.instance 已删除
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
     // Mock: EducationalBackgroundModel.instance 已删除
-    // Mock: ProjectExperienceModel.instance 已删除
+    const project: ProjectExperienceModel = ProjectExperienceModel.instance
 
     // 检查基本信息
     if (!personal.data.name || personal.data.name.trim() === '') {
@@ -112,7 +111,8 @@ export class ResumeSnapshotUtil {
     const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
     const career: CareerObjectiveModel = CareerObjectiveModel.instance
-    // Mock: EducationalBackgroundModel.instance、ProjectExperienceModel.instance 已删除
+    // Mock: EducationalBackgroundModel.instance 已删除
+    const project: ProjectExperienceModel = ProjectExperienceModel.instance
     const work: WorkExperienceModel = WorkExperienceModel.instance
     // Mock: VocationalSkillModel.instance、QualificationCertificateModel.instance 已删除
 
@@ -146,8 +146,7 @@ export class ResumeSnapshotUtil {
       // Mock: educationalBackground 已删除
       educationalBackground: [],
       // 可选项
-      // Mock: projectExperience 已删除
-      projectExperience: undefined,
+      projectExperience: project.items.length > 0 ? JSON.parse(JSON.stringify(project.items)) : undefined,
       workExperience: work.items.length > 0 ? JSON.parse(JSON.stringify(work.items)) : undefined,
       vocationalSkill: vocationalSkillSnapshot,
       // Mock: qualificationCertificate 已删除

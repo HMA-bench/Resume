@@ -15,8 +15,9 @@ import { CareerObjectivePageBuilder } from './CareerObjectivePage'
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
 // Mock: 已删除 VocationalSkillModel，职业技能模型功能已移除
 import { CareerObjectiveItem, CareerObjectiveModel } from '../viewsmodel/CareerObjectiveModel'
-// Mock: 已删除 EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel、ProjectExperienceModel、ProjectItem，教育背景、职业技能、资格证书和项目经验功能已移除
+// Mock: 已删除 EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel，教育背景、职业技能和资格证书功能已移除
 import { WorkExperienceModel, WorkItem } from '../viewsmodel/WorkExperienceModel'
+import { ProjectExperienceModel, ProjectItem } from '../viewsmodel/ProjectExperienceModel'
 import { PersistenceV2 } from '@kit.ArkUI'
 import { phoneRouterControl } from 'oh_router'
 import { util } from '@kit.ArkTS'
@@ -49,13 +50,6 @@ class MockQualificationCertificateModel {
   reload(): void {}
 }
 
-// Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
-@ObservedV2
-class MockProjectExperienceModel {
-  @Trace items: Array<object> = []
-  startEdit(): void {}
-}
-
 @ComponentV2
 export struct ResumePage {
   @Local userInfo: UserInfo = new UserInfo()
@@ -75,8 +69,7 @@ export struct ResumePage {
   // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
   @Local cert: MockQualificationCertificateModel = new MockQualificationCertificateModel()
   @Local work: WorkExperienceModel = new WorkExperienceModel()
-  // Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
-  @Local project: MockProjectExperienceModel = new MockProjectExperienceModel()
+  @Local project: ProjectExperienceModel = new ProjectExperienceModel()
   @Local forceUpdate: number = 0
   @Local routerModule: NavPathStack = new NavPathStack()
   @Local showBackButton: boolean = false
@@ -113,8 +106,7 @@ export struct ResumePage {
       // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
       this.cert = new MockQualificationCertificateModel()
       this.work = WorkExperienceModel.instance
-      // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
-      this.project = new MockProjectExperienceModel()
+      this.project = ProjectExperienceModel.instance
     } catch (e) {
       // ResumePage init error
     }
@@ -144,8 +136,7 @@ export struct ResumePage {
     this.cert = new MockQualificationCertificateModel()
     this.career = CareerObjectiveModel.instance
     this.work = WorkExperienceModel.instance
-    // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
-    this.project = new MockProjectExperienceModel()
+    this.project = ProjectExperienceModel.instance
 
     // 处理个人信息数据，处理空值和默认头像
     let personalData: object = Object({
@@ -169,8 +160,7 @@ export struct ResumePage {
       // Mock: skill 已删除
       skill: [],
       work: this.work.items,
-      // Mock: project 已删除
-      project: []
+      project: this.project.items
     })
     this.resumeVM.setPreviewWebData(webData)
     // 强制触发UI刷新
