@@ -1,4 +1,5 @@
-// Mock: 已删除 ResumeModel、ResumePage、ResumePageBuilder，简历主页面和主模型功能已移除
+// 先导出所有 Model，确保它们在 ResumePage 之前加载
+export { ResumeModel } from './src/main/ets/viewsmodel/ResumeModel';
 
 // Mock: 已删除 PersonalInformationModel、PersonalInfo，个人信息功能已移除
 
@@ -29,4 +30,5 @@ export { ResumeSnapshotUtil,
 
 // Mock: 已删除 PersonalInfo，个人信息接口功能已移除
 
-// Mock: 已删除 ResumePage、ResumePageBuilder，简历主页面功能已移除
+// 最后导出 ResumePage 和 ResumePageBuilder，确保所有依赖已加载
+export { ResumePage, ResumePageBuilder } from './src/main/ets/views/ResumePage';

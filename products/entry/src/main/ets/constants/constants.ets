@@ -12,7 +12,7 @@
  */
 
 import { TabSingleItem } from '../viewmodels/TabSingleItem';
-// Mock: 已删除 ResumePageBuilder，简历主页面功能已移除
+import { ResumePageBuilder } from 'resume';
 // Mock: 已删除 MinePageBuilder 导入
 // Mock: 已删除 TemplatePageBuilder 导入
 
@@ -26,12 +26,6 @@ export function MockTemplatePageBuilder() {
 @Builder
 export function MockMinePageBuilder() {
   Text('我的页面功能已移除')
-}
-
-// Mock: 已删除 ResumePageBuilder，使用 Text 组件替换
-@Builder
-export function MockResumePageBuilder() {
-  Text('简历主页面功能已移除')
 }
 
 export const TAB_CONFIG: TabSingleItem[] = [
@@ -52,8 +46,7 @@ export const TAB_CONFIG: TabSingleItem[] = [
     fontColorActive: '#0A59F7',
     icon: $r('app.media.resume_tab'),
     iconActive: $r('app.media.resume_tab_active'),
-    // Mock: 已删除 ResumePageBuilder，使用 MockResumePageBuilder 替换
-    component: wrapBuilder(MockResumePageBuilder),
+    component: wrapBuilder(ResumePageBuilder),
   },
   {
     label: $r('app.string.person_tab'),

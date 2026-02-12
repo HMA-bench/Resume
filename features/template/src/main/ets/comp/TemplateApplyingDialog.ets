@@ -5,7 +5,7 @@
 
 import { phoneRouterControl } from 'oh_router'
 import { GlobalContext } from 'common'
-// Mock: 已删除 ResumePageBuilder，简历主页面功能已移除
+import { ResumePageBuilder } from 'resume'
 
 @CustomDialog
 export struct TemplateApplyingDialog {
@@ -27,10 +27,13 @@ export struct TemplateApplyingDialog {
       this.progress = next
       if (this.progress >= 100) {
         this.controller.close()
-        // Mock: 已删除 ResumePage，跳转简历主页面功能已移除
-        // Mock: 已删除 TemplateModel 和 TemplatePreviewPage 组件
-        if (GlobalContext.getUIContext().getPromptAction()) {
-          GlobalContext.getUIContext().getPromptAction().showToast({ message: '模板已应用' })
+        if (this.jumpTarget === 'resume') {
+          phoneRouterControl.jumpPage({ pageName: 'ResumePage', builder: wrapBuilder(ResumePageBuilder) })
+        } else {
+          // Mock: 已删除 TemplateModel 和 TemplatePreviewPage 组件
+          if (GlobalContext.getUIContext().getPromptAction()) {
+            GlobalContext.getUIContext().getPromptAction().showToast({ message: '模板已应用' })
+          }
         }
       } else {
         this.tick()

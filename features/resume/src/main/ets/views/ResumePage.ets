@@ -1,0 +1,458 @@
+/**
+ * 简历主页面
+ * 展示简历的所有模块信息,包括基本信息、求职意向、教育背景、工作经历、项目经验等
+ * 支持跳转到各个编辑页面和预览简历
+ */
+
+import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
+import { ResumeModel } from '../viewsmodel/ResumeModel'
+// Mock: 已删除 PersonalInformationModel、PersonalInfo、PersonalInformationPageBuilder，个人信息功能已移除
+// Mock: 已删除 CareerObjectivePageBuilder、WorkExperiencePageBuilder、EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，求职意向、工作经历、教育背景和项目经验页面功能已移除
+// Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
+// Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
+// Mock: 已删除 CareerObjectiveModel、CareerObjectiveItem、VocationalSkillModel，求职意向和职业技能模型功能已移除
+// Mock: 已删除 WorkExperienceModel、WorkItem、EducationalBackgroundModel、EducationItem、VocationalSkillModel、QualificationCertificateModel、ProjectExperienceModel、ProjectItem，工作经历、教育背景、职业技能、资格证书和项目经验功能已移除
+import { PersistenceV2 } from '@kit.ArkUI'
+import { phoneRouterControl } from 'oh_router'
+import { util } from '@kit.ArkTS'
+import { GrayText } from '../comp/GrayText'
+import { ResumeDivider } from '../comp/ResumeDivider'
+import { ExperienceCard } from '../comp/ExperienceCard'
+import { EducationCard } from '../comp/EducationCard'
+// Mock: 已删除 ResumePreviewPageBuilder，简历预览功能已移除
+
+// Mock: 接口定义用于替代
+interface MockPersonalInfo {
+  name: string
+  phone: string
+  email: string
+  avatarUrl: ResourceStr
+  avatarUrlBase64: string
+}
+
+interface MockSelfEvaluation {
+  content: string
+}
+
+interface MockVocationalSkill {
+  skills: string[]
+}
+
+// Mock: 已删除 EducationalBackgroundModel、EducationItem，教育背景功能已移除
+@ObservedV2
+class MockEducationalBackgroundModel {
+  @Trace items: Array<object> = []
+  startEdit(): void {}
+}
+
+// Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
+@ObservedV2
+class MockQualificationCertificateModel {
+  @Trace items: Array<object> = []
+  reload(): void {}
+}
+
+// Mock: 已删除 CareerObjectiveModel，求职意向功能已移除
+@ObservedV2
+class MockCareerObjectiveModel {
+  @Trace items: Array<object> = []
+  startEdit(): void {}
+}
+
+// Mock: 已删除 WorkExperienceModel，工作经历功能已移除
+@ObservedV2
+class MockWorkExperienceModel {
+  @Trace items: Array<object> = []
+  startEdit(): void {}
+}
+
+// Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
+@ObservedV2
+class MockProjectExperienceModel {
+  @Trace items: Array<object> = []
+  startEdit(): void {}
+}
+
+@ComponentV2
+export struct ResumePage {
+  @Local userInfo: UserInfo = new UserInfo()
+  @Local resumeVM: ResumeModel = new ResumeModel()
+  // Mock: 已删除 PersonalInfo，个人信息功能已移除
+  @Local personalInfo: MockPersonalInfo = {
+    name: '',
+    phone: '',
+    email: '',
+    avatarUrl: $r('app.media.ic_defaultAvatar'),
+    avatarUrlBase64: ''
+  }
+  @Local selfEval: MockSelfEvaluation = { content: '' }
+  // Mock: 已删除 CareerObjectiveModel，求职意向功能已移除
+  @Local career: MockCareerObjectiveModel = new MockCareerObjectiveModel()
+  // Mock: 已删除 EducationalBackgroundModel，教育背景功能已移除
+  @Local edu: MockEducationalBackgroundModel = new MockEducationalBackgroundModel()
+  @Local skill: MockVocationalSkill = { skills: [] }
+  // Mock: 已删除 QualificationCertificateModel，资格证书功能已移除
+  @Local cert: MockQualificationCertificateModel = new MockQualificationCertificateModel()
+  // Mock: 已删除 WorkExperienceModel，工作经历功能已移除
+  @Local work: MockWorkExperienceModel = new MockWorkExperienceModel()
+  // Mock: 已删除 ProjectExperienceModel，项目经验功能已移除
+  @Local project: MockProjectExperienceModel = new MockProjectExperienceModel()
+  @Local forceUpdate: number = 0
+  @Local routerModule: NavPathStack = new NavPathStack()
+  @Local showBackButton: boolean = false
+  @Local defaultAvatarBase64: string = ''
+  private uiContext: UIContext | null = null;
+
+  async aboutToAppear(): Promise<void> {
+    this.uiContext = this.getUIContext();
+    // 预加载默认头像Base64
+    try {
+      const context = this.getUIContext().getHostContext()
+      if (context) {
+        const resourceMgr = context.resourceManager
+        const fileData = await resourceMgr.getMediaContent($r('app.media.ic_defaultAvatar'))
+        const buffer = fileData.buffer
+        const helper = new util.Base64Helper()
+        this.defaultAvatarBase64 = helper.encodeToStringSync(new Uint8Array(buffer))
+      }
+    } catch (e) {
+      // Failed to load default avatar
+    }
+
+    try {
+      this.userInfo = PersistenceV2.connect(UserInfo, () => new UserInfo())!
+      this.resumeVM = ResumeModel.instance
+      // Note: personal (Info will be loaded in loadAllData
+      // Mock: SelfEvaluationModel.instance 已删除
+      this.selfEval = { content: '' } as MockSelfEvaluation
+      // Mock: 已删除 CareerObjectiveModel.instance，求职意向功能已移除
+      this.career = new MockCareerObjectiveModel()
+      // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
+      this.edu = new MockEducationalBackgroundModel()
+      // Mock: VocationalSkillModel.instance 已删除
+      this.skill = { skills: [] } as MockVocationalSkill
+      // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
+      this.cert = new MockQualificationCertificateModel()
+      // Mock: 已删除 WorkExperienceModel.instance，工作经历功能已移除
+      this.work = new MockWorkExperienceModel()
+      // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
+      this.project = new MockProjectExperienceModel()
+    } catch (e) {
+      // ResumePage init error
+    }
+    // 初始化时加载数据
+    this.loadAllData()
+  }
+
+  onPageEnd(h5Width: number, h5Height: number) {
+    this.resumeVM.h5Width = h5Width
+    this.resumeVM.h5Height = h5Height
+  }
+
+  private loadAllData(): void {
+    // Mock: 已删除 PersonalInformationModel.instance，个人信息功能已移除
+    this.personalInfo = {
+      name: '',
+      phone: '',
+      email: '',
+      avatarUrl: $r('app.media.ic_defaultAvatar'),
+      avatarUrlBase64: ''
+    }
+
+    // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
+    this.edu = new MockEducationalBackgroundModel()
+    // Mock: 已删除 QualificationCertificateModel.instance，资格证书功能已移除
+    this.cert = new MockQualificationCertificateModel()
+    // Mock: 已删除 CareerObjectiveModel.instance，求职意向功能已移除
+    this.career = new MockCareerObjectiveModel()
+    // Mock: 已删除 WorkExperienceModel.instance，工作经历功能已移除
+    this.work = new MockWorkExperienceModel()
+    // Mock: 已删除 ProjectExperienceModel.instance，项目经验功能已移除
+    this.project = new MockProjectExperienceModel()
+
+    // 处理个人信息数据，处理空值和默认头像
+    let personalData: object = Object({
+      name: this.personalInfo.name || '姓名',
+      // 如果为空字符串，设为undefined，以便JSON序列化时忽略该字段，使H5隐藏图标
+      phone: '',
+      email: '',
+      // 如果没有自定义头像，使用默认头像Base64
+      avatarUrlBase64: this.defaultAvatarBase64
+    })
+
+    let webData: object = Object({
+      personal: personalData,
+      // Mock: selfEval 已删除
+      selfEval: '',
+      // Mock: draftList 已删除，求职意向功能已移除
+      draftList: [],
+      // Mock: edu 已删除
+      edu: [],
+      // Mock: cert 已删除
+      cert: [],
+      // Mock: skill 已删除
+      skill: [],
+      // Mock: work 已删除
+      work: [],
+      // Mock: project 已删除
+      project: []
+    })
+    this.resumeVM.setPreviewWebData(webData)
+    // 强制触发UI刷新
+    this.forceUpdate++
+  }
+
+  @Builder
+  personalHeader() {
+    // 绑定forceUpdate以强制刷新
+    if (this.forceUpdate >= 0) {
+      Row() {
+        Column() {
+          Row() {
+            Text(this.personalInfo.name || '姓名')
+              .fontSize(20)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#333333')
+              .id('personal_name')
+            if (!this.personalInfo.name) {
+              Text(' *')
+                .fontSize(18)
+                .fontColor('#C4272B')
+                .id('name_required_mark')
+            }
+            // Mock: 已删除编辑按钮，个人信息编辑功能已移除
+            Image($r('app.media.ic_edit'))
+              .width(16)
+              .margin({ left: 14 })
+              .opacity(0)
+          }
+
+          Row() {
+            if (this.personalInfo.phone && this.personalInfo.phone !== '') {
+              Image($r('app.media.ic_phone'))
+                .width(16)
+                .margin({ right: 4 })
+              GrayText({ text: this.personalInfo.phone })
+            }
+
+            if (this.personalInfo.email && this.personalInfo.email !== '') {
+              Image($r('app.media.ic_email'))
+                .width(16)
+                .margin({ left: 16, right: 4 })
+              GrayText({ text: this.personalInfo.email })
+            }
+          }
+          .margin({ top: 6 })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        .justifyContent(FlexAlign.Start)
+
+        Row() {
+          Image(this.personalInfo.avatarUrl)
+            .width(60)
+            .height(60)
+            .borderRadius(30)
+            .objectFit(ImageFit.Cover)
+            .id('personal_avatar')
+        }
+      }
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+    }
+  }
+
+  @Builder
+  certificateChips() {
+    // Mock: 已删除资格证书功能，使用 Text 替换
+    Text('资格证书功能已移除')
+      .fontSize(14)
+      .fontColor('#999')
+      .padding({ top: 4, bottom: 4 })
+  }
+
+  @Builder
+  sectionHeader(title: string, required: boolean = false, icAdd: ResourceStr = '', actionClick?: () => void) {
+    Row() {
+      Row() {
+        Text(title)
+          .fontSize(16)
+          .lineHeight(19)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('sys.color.font_primary'))
+        if (required) {
+          Text(' *')
+            .fontSize(18)
+            .fontColor('#C4272B')
+        }
+      }
+
+      Blank()
+      if (icAdd && icAdd !== '') {
+        if (icAdd === '编辑') {
+          Text(icAdd)
+            .fontSize(14)
+            .lineHeight(16)
+            .fontWeight(400)
+            .fontColor('#0A59F7')
+            .onClick(() => {
+              if (actionClick) {
+                actionClick()
+              }
+            })
+        } else {
+          Image(icAdd)
+            .width(20)
+            .onClick(() => {
+              if (actionClick) {
+                actionClick()
+              }
+            })
+        }
+      }
+    }
+    .width('100%')
+    .height(30)
+  }
+
+  @Builder
+  buildEduSkillCert() {
+    // Mock: 已删除教育背景功能，使用 Text 替换
+    this.sectionHeader('教育背景', false, '', () => {})
+    Text('教育背景功能已移除')
+      .fontSize(14)
+      .fontColor('#999')
+      .padding({ top: 4, bottom: 4 })
+    ResumeDivider({})
+
+    // Mock: 已删除职业技能功能，使用 Text 替换
+    this.sectionHeader('职业技能', false, '', () => {})
+    Text('职业技能功能已移除')
+      .fontSize(14)
+      .fontColor('#999')
+      .padding({ top: 4, bottom: 4 })
+    ResumeDivider({})
+
+    // Mock: 已删除资格证书功能，使用 Text 替换
+    this.sectionHeader('资格证书', false, '', () => {})
+    this.certificateChips()
+    ResumeDivider({ marginTop: 10, marginBottom: 10 })
+  }
+
+  @Builder
+  buildScroll() {
+    Scroll() {
+      Column() {
+        this.personalHeader()
+        ResumeDivider({})
+
+        // Mock: 已删除自我评价功能，使用 Text 替换
+        this.sectionHeader('自我评价', false, '', () => {})
+        Text('自我评价功能已移除')
+          .fontSize(14)
+          .fontColor('#999')
+          .padding({ top: 4, bottom: 4 })
+        ResumeDivider({})
+
+        // Mock: 已删除求职意向功能，使用 Text 替换
+        this.sectionHeader('求职意向', false, '', () => {})
+        Text('求职意向功能已移除')
+          .fontSize(14)
+          .fontColor('#999')
+          .padding({ top: 4, bottom: 4 })
+        ResumeDivider({})
+
+        // Mock: 已删除工作经历功能，使用 Text 替换
+        this.sectionHeader('工作经历', false, '', () => {})
+        Text('工作经历功能已移除')
+          .fontSize(14)
+          .fontColor('#999')
+          .padding({ top: 4, bottom: 4 })
+        ResumeDivider({})
+
+        // Mock: 已删除项目经验功能，使用 Text 替换
+        this.sectionHeader('项目经验', false, '', () => {})
+        Text('项目经验功能已移除')
+          .fontSize(14)
+          .fontColor('#999')
+          .padding({ top: 4, bottom: 4 })
+        ResumeDivider({})
+        this.buildEduSkillCert()
+      }
+      .width('100%')
+      .padding({ bottom: BarVM.instance.aiBarH })
+    }
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: false })
+  }
+
+  build() {
+    NavDestination() {
+      Column() {
+        Row() {
+          if (this.showBackButton) {
+            Button({ type: ButtonType.Circle }) {
+              SymbolGlyph($r('sys.symbol.chevron_backward')).fontSize(24).fontColor([Color.Black])
+            }
+            .width(40)
+            .height(40)
+            .backgroundColor('#F3F4F5')
+            .margin({ right: 8 })
+            .border({ width: 1, color: '#E5E7E9' })
+            .onClick(() => phoneRouterControl.popPage())
+          }
+
+          Text(this.resumeVM.pageTitle)
+            .fontSize(this.showBackButton ? 18 : $r('sys.float.Title_M'))
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('sys.color.font_primary'))
+            .textAlign(this.showBackButton ? TextAlign.Center : TextAlign.Start)
+            .id('resume_page_title')
+          Blank()
+          // Mock: 已删除 ResumePreviewPage 功能，使用 Text 替换
+          Text('预览功能已移除')
+            .fontSize(14)
+            .fontColor('#999')
+            .padding({
+              top: 5,
+              bottom: 5,
+            })
+        }
+        .width('100%')
+        .height(48)
+
+        this.buildScroll()
+      }
+      .width('100%')
+      .height('100%')
+      .padding({ left: 16, right: 16, bottom: 24 })
+    }
+    .onVisibleAreaChange([0, 1], (isExpanding, currentRatio) => {
+      if (isExpanding && currentRatio > 0) {
+        createNWeb('template', this.uiContext!, '3', ResumeModel.instance, this.resumeVM.webController, '',
+          this.onPageEnd);
+        this.loadAllData()
+      }
+    })
+    .onReady((context: NavDestinationContext) => {
+      this.routerModule = context.pathStack
+      // 使用AppStorage获取返回按钮显示标志，避免路由参数传递导致的闪退
+      const showBack = AppStorage.get<boolean>('resumePageShowBackButton')
+      if (showBack === true) {
+        this.showBackButton = true
+        // 使用后清除标志
+        AppStorage.setOrCreate('resumePageShowBackButton', false)
+      }
+    })
+    .onShown(() => {
+      // 页面显示时刷新数据
+      this.loadAllData()
+    })
+    .hideTitleBar(true)
+  }
+}
+
+@Builder
+export function ResumePageBuilder() {
+  ResumePage({})
+}
