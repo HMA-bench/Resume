@@ -28,6 +28,7 @@ export struct InfoRow {
       Column() {
         Row() {
           Text(this.title)
+            .id(`info_row_title_${this.title}`)
             .fontSize(this.titleFontSize)
             .lineHeight(this.titleLineHeight)
             .fontWeight(this.titleFontWeight)
@@ -44,6 +45,7 @@ export struct InfoRow {
           this.valueBuilder()
         } else {
           Text(this.value || this.placeholder)
+            .id(`info_row_value_${this.title}`)
             .fontSize(16)
             .lineHeight(this.valueLineHeight)
             .fontWeight(400)

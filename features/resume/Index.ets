@@ -1,7 +1,7 @@
 // 先导出所有 Model，确保它们在 ResumePage 之前加载
 export { ResumeModel } from './src/main/ets/viewsmodel/ResumeModel';
 
-// Mock: 已删除 PersonalInformationModel、PersonalInfo，个人信息功能已移除
+export { PersonalInformationModel } from './src/main/ets/viewsmodel/BasicalInformationModel';
 
 // Mock: 已删除 SelfEvaluationModel，导出已移除
 
@@ -24,11 +24,11 @@ export { IndustrySelectPageBuilder } from './src/main/ets/comp/IndustrySelect';
 export { ResumeSnapshotUtil,
   ResumeSnapshot,
   ResumeItem,
-  FilterTags } from './src/main/ets/utils/ResumeSnapshotUtil';
-// Mock: 已删除 SnapshotPersonalInfo，个人信息快照接口功能已移除
+  FilterTags,
+  SnapshotPersonalInfo } from './src/main/ets/utils/ResumeSnapshotUtil';
 // Mock: 已删除 SnapshotSelfEvaluation、SnapshotVocationalSkill，导出已移除
 
-// Mock: 已删除 PersonalInfo，个人信息接口功能已移除
+export { PersonalInfo } from './src/main/ets/viewsmodel/BasicalInformationModel';
 
 // 最后导出 ResumePage 和 ResumePageBuilder，确保所有依赖已加载
 export { ResumePage, ResumePageBuilder } from './src/main/ets/views/ResumePage';

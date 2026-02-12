@@ -6,7 +6,8 @@
 
 import { BarVM, createNWeb, RouterMap, UserInfo } from 'common'
 import { ResumeModel } from '../viewsmodel/ResumeModel'
-// Mock: 已删除 PersonalInformationModel、PersonalInfo、PersonalInformationPageBuilder，个人信息功能已移除
+import { PersonalInfo, PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
+import { PersonalInformationPageBuilder } from './BasicalInformationPage'
 // Mock: 已删除 CareerObjectivePageBuilder、WorkExperiencePageBuilder、EducationalBackgroundPageBuilder、ProjectExperiencePageBuilder，求职意向、工作经历、教育背景和项目经验页面功能已移除
 // Mock: 已删除 QualificationCertificatePageBuilder，资格证书页面功能已移除
 // Mock: 已删除 TextEditingBuilder、TextEditingContext、SelfEvaluationModel，描述编辑页面功能已移除
@@ -22,14 +23,6 @@ import { EducationCard } from '../comp/EducationCard'
 // Mock: 已删除 ResumePreviewPageBuilder，简历预览功能已移除
 
 // Mock: 接口定义用于替代
-interface MockPersonalInfo {
-  name: string
-  phone: string
-  email: string
-  avatarUrl: ResourceStr
-  avatarUrlBase64: string
-}
-
 interface MockSelfEvaluation {
   content: string
 }
@@ -77,8 +70,7 @@ class MockProjectExperienceModel {
 export struct ResumePage {
   @Local userInfo: UserInfo = new UserInfo()
   @Local resumeVM: ResumeModel = new ResumeModel()
-  // Mock: 已删除 PersonalInfo，个人信息功能已移除
-  @Local personalInfo: MockPersonalInfo = {
+  @Local personalInfo: PersonalInfo = {
     name: '',
     phone: '',
     email: '',
@@ -150,13 +142,14 @@ export struct ResumePage {
   }
 
   private loadAllData(): void {
-    // Mock: 已删除 PersonalInformationModel.instance，个人信息功能已移除
+    // 每次页面显示时，从单例获取最新数据并创建副本，确保UI刷新
+    const model = PersonalInformationModel.instance
     this.personalInfo = {
-      name: '',
-      phone: '',
-      email: '',
-      avatarUrl: $r('app.media.ic_defaultAvatar'),
-      avatarUrlBase64: ''
+      name: model.data.name,
+      phone: model.data.phone,
+      email: model.data.email,
+      avatarUrl: model.data.avatarUrl,
+      avatarUrlBase64: model.data.avatarUrlBase64
     }
 
     // Mock: 已删除 EducationalBackgroundModel.instance，教育背景功能已移除
@@ -172,12 +165,12 @@ export struct ResumePage {
 
     // 处理个人信息数据，处理空值和默认头像
     let personalData: object = Object({
-      name: this.personalInfo.name || '姓名',
+      name: this.personalInfo.name,
       // 如果为空字符串，设为undefined，以便JSON序列化时忽略该字段，使H5隐藏图标
-      phone: '',
-      email: '',
+      phone: this.personalInfo.phone || undefined,
+      email: this.personalInfo.email || undefined,
       // 如果没有自定义头像，使用默认头像Base64
-      avatarUrlBase64: this.defaultAvatarBase64
+      avatarUrlBase64: this.personalInfo.avatarUrlBase64 || this.defaultAvatarBase64
     })
 
     let webData: object = Object({
@@ -220,11 +213,16 @@ export struct ResumePage {
                 .fontColor('#C4272B')
                 .id('name_required_mark')
             }
-            // Mock: 已删除编辑按钮，个人信息编辑功能已移除
             Image($r('app.media.ic_edit'))
               .width(16)
               .margin({ left: 14 })
-              .opacity(0)
+              .id('personal_info_edit_icon')
+              .onClick(() => {
+                phoneRouterControl.jumpPage({
+                  pageName: RouterMap.RESUME_PERSONAL_INFO_PAGE,
+                  builder: wrapBuilder(PersonalInformationPageBuilder)
+                })
+              })
           }
 
           Row() {

@@ -5,7 +5,7 @@
 
 import { PreferenceUtil } from 'common'
 import { promptAction } from '@kit.ArkUI'
-// Mock: 已删除 PersonalInformationModel，个人信息模型功能已移除
+import { PersonalInformationModel } from '../viewsmodel/BasicalInformationModel'
 // Mock: 已删除 SelfEvaluationModel，自我评价模型功能已移除
 // Mock: 已删除 CareerObjectiveModel，求职意向模型功能已移除
 // Mock: 已删除 EducationalBackgroundModel，教育背景模型功能已移除
@@ -20,15 +20,13 @@ export interface FilterTags {
   style?: string
 }
 
-// Mock: 已删除 SnapshotPersonalInfo 接口，个人信息功能已移除
-
-// Mock: 空接口用于替代基本信息快照
-interface MockSnapshotPersonalInfo {
+// 快照中的基本信息接口
+export interface SnapshotPersonalInfo {
   name: string
   phone: string
   email: string
-  avatarUrl: string
-  avatarUrlBase64: string
+  avatarUrl: string // 简历基本信息页面的头像资源路径（序列化后的字符串格式）
+  avatarUrlBase64?: string
 }
 
 // Mock: 已删除自我评价和职业技能接口，相关功能已移除
@@ -42,8 +40,7 @@ interface MockSnapshotData {
 // 简历快照数据接口
 export interface ResumeSnapshot {
   // 必备项
-  // Mock: personalInfo 已删除，个人信息功能已移除
-  personalInfo: MockSnapshotPersonalInfo
+  personalInfo: SnapshotPersonalInfo
   // Mock: 自我评价已删除
   selfEvaluation: MockSnapshotData
   careerObjective: object[] // 求职意向
@@ -82,13 +79,18 @@ export class ResumeSnapshotUtil {
    * 验证必备项是否完整
    */
   private static validateRequiredFields(): boolean {
-    // Mock: PersonalInformationModel.instance 已删除，个人信息功能已移除
+    const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
     // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
     // Mock: EducationalBackgroundModel.instance 已删除
     // Mock: ProjectExperienceModel.instance 已删除
 
-    // Mock: 基本信息检查已删除
+    // 检查基本信息
+    if (!personal.data.name || personal.data.name.trim() === '') {
+      promptAction.showToast({ message: '请先填写个人信息' })
+      return false
+    }
+
     // Mock: 教育背景检查已删除
     // Mock: 求职意向检查已删除
 
@@ -99,7 +101,7 @@ export class ResumeSnapshotUtil {
    * 创建简历快照
    */
   private static createResumeSnapshot(): ResumeSnapshot {
-    // Mock: PersonalInformationModel.instance 已删除，个人信息功能已移除
+    const personal: PersonalInformationModel = PersonalInformationModel.instance
     // Mock: SelfEvaluationModel.instance 已删除
     // Mock: CareerObjectiveModel.instance 已删除，求职意向功能已移除
     // Mock: EducationalBackgroundModel.instance、ProjectExperienceModel.instance 已删除
@@ -108,14 +110,17 @@ export class ResumeSnapshotUtil {
 
     // 转换 avatarUrl 为字符串格式
     let avatarUrlStr: string = "$r('app.media.media.ic_defaultAvatar')"
+    if (typeof personal.data.avatarUrl === 'string') {
+      avatarUrlStr = personal.data.avatarUrl
+    }
 
     // 构建基本信息快照
-    const personalInfoSnapshot: MockSnapshotPersonalInfo = {
-      name: '姓名',
-      phone: '',
-      email: '',
+    const personalInfoSnapshot: SnapshotPersonalInfo = {
+      name: personal.data.name,
+      phone: personal.data.phone,
+      email: personal.data.email,
       avatarUrl: avatarUrlStr,
-      avatarUrlBase64: ''
+      avatarUrlBase64: personal.data.avatarUrlBase64
     }
 
     // Mock: 自我评价快照已删除

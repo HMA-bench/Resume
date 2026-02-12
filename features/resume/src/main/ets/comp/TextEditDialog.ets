@@ -52,6 +52,7 @@ function editDialogBuilder(data: EditDialogData) {
       .backgroundColor($r('sys.color.background_primary'))
       .constraintSize({ minHeight: 48 })
       .margin({ top: 16 })
+      .id('dialog_text_input')
       .onChange((value: string) => {
         data.temp = value
       })
@@ -63,6 +64,7 @@ function editDialogBuilder(data: EditDialogData) {
         .fontSize($r('sys.float.Body_L'))
         .fontColor($r('sys.color.font_tertiary'))
         .backgroundColor('#00000000')
+        .id('dialog_cancel_button')
         .onClick(() => {
           data.onCancel()
           CenterEditDialogController.closeDialog()
@@ -75,6 +77,7 @@ function editDialogBuilder(data: EditDialogData) {
         .fontSize($r('sys.float.Body_L'))
         .fontColor($r('sys.color.font_emphasize'))
         .backgroundColor('#00000000')
+        .id('dialog_confirm_button')
         .onClick(() => {
           data.onConfirm(data.temp)
           CenterEditDialogController.closeDialog()
