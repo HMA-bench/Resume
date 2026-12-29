@@ -60,22 +60,35 @@ export class FileUtils {
     if (!FileUtils.changeAreaMode(area, uiContext)) {
       throw new Error(`Failed to set file storage area mode: ${area}`);
     }
-    if (!fs.accessSync(srcPath, fs.AccessModeType.EXIST)) {
+    // 多图提交会并发调用此方法，按选择顺序复制，避免同名文件交错写入。
+    const copy: Promise<void> = FileUtils.pendingCopy.then(() => FileUtils.copyToCache(srcPath, destPath));
+    FileUtils.pendingCopy = copy.catch(() => {});
+    await copy;
+    return new fileUri.FileUri(destPath);
+  }
+
+  private static pendingCopy: Promise<void> = Promise.resolve();
+
+  private static async copyToCache(srcPath: string, destPath: string): Promise<void> {
+    if (!(await fs.access(srcPath, fs.AccessModeType.EXIST))) {
       throw new Error(`Source file does not exist: ${srcPath}`);
     }
-    if (!fs.accessSync(srcPath, fs.AccessModeType.READ)) {
+    if (!(await fs.access(srcPath, fs.AccessModeType.READ))) {
       throw new Error(`Source file is not readable: ${srcPath}`);
     }
     let destFile: fs.File | null = null;
     let srcFile: fs.File | null = null;
     try {
-      destFile = fs.openSync(destPath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
-      srcFile = fs.openSync(srcPath, fs.OpenMode.READ_ONLY);
-      fs.copyFileSync(srcFile.fd, destFile.fd);
-      return new fileUri.FileUri(destPath);
+      destFile = await fs.open(destPath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+      srcFile = await fs.open(srcPath, fs.OpenMode.READ_ONLY);
+      await fs.copyFile(srcFile.fd, destFile.fd);
     } finally {
-      FileUtils.safeClose(destFile);
-      FileUtils.safeClose(srcFile);
+      if (destFile) {
+        try { await fs.close(destFile); } catch {}
+      }
+      if (srcFile) {
+        try { await fs.close(srcFile); } catch {}
+      }
     }
   }
 
