@@ -194,19 +194,19 @@ export struct MyResumeDetailPage {
   async saveImage(fileName: string, pixelMap: image.PixelMap): Promise<string> {
     let context = getContext()
     const path: string = context.cacheDir + '/' + fileName + '.jpg';
-    if (fs.accessSync(path)) {
-      fs.unlinkSync(path)
+    if (await fs.access(path)) {
+      await fs.unlink(path)
     }
     let file: fs.File | undefined;
     try {
-      file = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+      file = await fs.open(path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
       let packOpts: image.PackingOption = { format: 'image/png', quality: 100 }
       const imagePackerApi: image.ImagePacker = image.createImagePacker();
       await imagePackerApi.packToFile(pixelMap, file.fd, packOpts)
     } catch (e) {
     } finally {
       if (file) {
-        fs.closeSync(file);
+        await fs.close(file);
       }
     }
     return path
